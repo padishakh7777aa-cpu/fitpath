@@ -69,7 +69,7 @@ addEventListener('message',e=>{
   ok('подтверждение закрытия выключено после выхода',(await lastClose())===false);
 
   console.log('Облачное хранилище');
-  await fr().evaluate(()=>{S.log={bench:[{d:'11-26',ts:Date.now(),w:100,r:5}]};store.set('log',S.log);store.set('bw',{'2026-11-26':80.5})});
+  await fr().evaluate(()=>{S.log={bench:[{d:'11-26',ts:Date.now(),w:100,r:5}]};store.set('log',S.log);store.set('bw',{'2026-11-26':80.5});store.set('quests',[123]);store.set('ach',['first'])});
   await pg.waitForTimeout(2500);
   const kvKeys=await pg.evaluate(()=>Object.keys(window.kv));
   ok('данные записаны в CloudStorage',kvKeys.some(k=>k.startsWith('fp_log_'))&&kvKeys.some(k=>k.startsWith('fp_bw_')),kvKeys.join(','));
@@ -77,6 +77,7 @@ addEventListener('message',e=>{
   await fr().evaluate(()=>{Object.keys(localStorage).filter(k=>k.startsWith('fp_')).forEach(k=>localStorage.removeItem(k))});
   await pg.evaluate(()=>{document.getElementById('app').contentWindow.location.reload()});await pg.waitForTimeout(3500);
   ok('после «смены устройства» данные восстановлены из облака',await fr().evaluate(()=>S.log&&S.log.bench&&S.log.bench[0].w===100&&S.level==='beginner'));
+  ok('квесты и достижения тоже восстановлены',await fr().evaluate(()=>(store.get('quests',[])[0]===123)&&store.get('ach',[]).includes('first')));
 
   console.log('Поделиться');
   await fr().evaluate(()=>{S.screen='summary';S.summary={name:'Грудь',tonnage:5200,sets:12,mins:55,sug:[],ach:[]};render()});await pg.waitForTimeout(300);

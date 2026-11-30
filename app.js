@@ -1,4 +1,4 @@
-const APP_VERSION='2.1.0';
+const APP_VERSION='2.1.1';
 // ---- ленивая загрузка 3D (three.js, персонаж): подгружается в фоне после первого экрана ----
 const ASSET_Q=(()=>{try{const s=document.currentScript&&document.currentScript.src||'';return s.includes('?')?'?'+s.split('?')[1]:''}catch(e){return ''}})();
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
@@ -30,10 +30,10 @@ const store={get(k,d){try{const v=localStorage.getItem('fp_'+k);return v?JSON.pa
 // подтягиваем данные из облака Telegram (синхронизация между устройствами)
 function cloudSync(){
   if(!cs)return;let changed=false,pending=0;
-  const apply={log:v=>S.log=v,done:v=>S.done=v,bw:v=>S.bw=v,prof:v=>S.prof=v,prog:v=>S.prog=v,level:v=>S.level=v,onb:v=>0};
-  ['log','done','bw','prof','prog','level'].forEach(k=>{pending++;csLoad(k,cv=>{
+  const apply={log:v=>S.log=v,done:v=>S.done=v,bw:v=>S.bw=v,prof:v=>S.prof=v,prog:v=>S.prog=v,level:v=>S.level=v,onb:v=>0,quests:v=>0,ach:v=>0};
+  ['log','done','bw','prof','prog','level','quests','ach'].forEach(k=>{pending++;csLoad(k,cv=>{
     if(cv!=null){const lv=store.get(k,null);
-      const big=['log','done','bw'].includes(k);
+      const big=['log','done','bw','quests','ach'].includes(k);
       const richer=big?(JSON.stringify(cv).length>JSON.stringify(lv||{}).length):(lv==null);
       if(richer){try{localStorage.setItem('fp_'+k,JSON.stringify(cv))}catch(e){};apply[k](cv);changed=true}
       else csSave(k,lv);
