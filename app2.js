@@ -48,6 +48,7 @@ function planScreen(){
   <div class="card"><div class="ringrow">${weekRing(wc,target)}<div><div class="hint">На этой неделе</div><b>${wc>=target?'План недели выполнен!':'Ещё '+(target-wc)+' '+plural(target-wc,['тренировка','тренировки','тренировок'])}</b>
    <div class="hint" style="margin-top:6px">${ws.n?`Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.`:'Выполни '+weekNeed()+' '+plural(weekNeed(),['тренировку','тренировки','тренировок'])+', чтобы начать серию.'}${ws.frozen?' ❄ Один пропуск прощён.':''}</div></div></div></div>
   ${questCard()}
+  ${fitCard()}
   <div class="quote">«${q[0]}»<div class="hint">${q[1]}</div></div>
   <details class="card"><summary>📋 Весь курс «${P.name}»</summary>
    ${P.days.map((d,di)=>`<div style="margin-top:10px"><b>${d.n}</b> <span class="hint">· ${d.focus}</span>
@@ -67,6 +68,7 @@ function progLibrary(){
 }
 function bindPlan(){
   document.querySelectorAll('[data-ex]').forEach(a=>a.onclick=e=>{e.preventDefault();hap();S.ex=a.dataset.ex;render()});
+  document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{hap();S.tab=c.dataset.go;render()});
   const pp=$('#pickprog');if(pp)pp.onclick=()=>{S.progPick=true;render()};
   document.querySelectorAll('[data-gstart]').forEach(x=>x.onclick=()=>{hap('medium');startGuide(curProg().id,+x.dataset.gstart)});
   const gr=$('#gresume');if(gr)gr.onclick=()=>{S.screen='guide';render()};
@@ -441,7 +443,7 @@ function bindStart(){
 }
 /* ---------- Меню «Ещё» ---------- */
 function moreScreen(){
-  const items=[['tech','🎬','Техника упражнений','3D-показ каждого упражнения'],['food','🥗','Питание','Сколько есть и что'],['sup','💊','Спортпит','Что работает, а что нет'],['bio','🧬','Восстановление и сон','Режим дня, готовность'],['mech','🧠','Как растут мышцы','Простыми словами и подробно'],['tools','🧰','Инструменты','Калькуляторы, таймер'],['health','❤️','Здоровье','Анализы и безопасность'],['change','🔁','Сменить цель или опыт','Подобрать курс заново'],['about','ℹ️','О приложении','Версия, данные, условия']];
+  const items=[['fit','🌍','Моя форма','Кардио, тесты, минимум для здоровья'],['tech','🎬','Техника упражнений','3D-показ каждого упражнения'],['food','🥗','Питание','Сколько есть и что'],['sup','💊','Спортпит','Что работает, а что нет'],['bio','🧬','Восстановление и сон','Режим дня, готовность'],['mech','🧠','Как растут мышцы','Простыми словами и подробно'],['tools','🧰','Инструменты','Калькуляторы, таймер'],['health','❤️','Здоровье','Анализы и безопасность'],['change','🔁','Сменить цель или опыт','Подобрать курс заново'],['about','ℹ️','О приложении','Версия, данные, условия']];
   return `<h1>Ещё</h1>${items.map(([id,i,t,d])=>`<div class="card click row" data-go="${id}" style="gap:14px"><div style="font-size:28px">${i}</div><div><b>${t}</b><div class="hint">${d}</div></div></div>`).join('')}
    <div class="card click row" id="invite" style="gap:14px"><div style="font-size:28px">🤝</div><div><b>Пригласить друга</b><div class="hint">Вместе тренироваться веселее</div></div></div>
    <div class="card click row" id="freeopen" style="gap:14px"><div style="font-size:28px">✍️</div><div><b>Свободная тренировка</b><div class="hint">Записать подходы самому</div></div></div>`;

@@ -1,4 +1,4 @@
-const APP_VERSION='2.1.1';
+const APP_VERSION='2.2.0';
 // ---- ленивая загрузка 3D (three.js, персонаж): подгружается в фоне после первого экрана ----
 const ASSET_Q=(()=>{try{const s=document.currentScript&&document.currentScript.src||'';return s.includes('?')?'?'+s.split('?')[1]:''}catch(e){return ''}})();
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
@@ -30,10 +30,10 @@ const store={get(k,d){try{const v=localStorage.getItem('fp_'+k);return v?JSON.pa
 // подтягиваем данные из облака Telegram (синхронизация между устройствами)
 function cloudSync(){
   if(!cs)return;let changed=false,pending=0;
-  const apply={log:v=>S.log=v,done:v=>S.done=v,bw:v=>S.bw=v,prof:v=>S.prof=v,prog:v=>S.prog=v,level:v=>S.level=v,onb:v=>0,quests:v=>0,ach:v=>0};
-  ['log','done','bw','prof','prog','level','quests','ach'].forEach(k=>{pending++;csLoad(k,cv=>{
+  const apply={log:v=>S.log=v,done:v=>S.done=v,bw:v=>S.bw=v,prof:v=>S.prof=v,prog:v=>S.prog=v,level:v=>S.level=v,onb:v=>0,quests:v=>0,ach:v=>0,cardio:v=>0,ftests:v=>0};
+  ['log','done','bw','prof','prog','level','quests','ach','cardio','ftests'].forEach(k=>{pending++;csLoad(k,cv=>{
     if(cv!=null){const lv=store.get(k,null);
-      const big=['log','done','bw','quests','ach'].includes(k);
+      const big=['log','done','bw','quests','ach','cardio','ftests'].includes(k);
       const richer=big?(JSON.stringify(cv).length>JSON.stringify(lv||{}).length):(lv==null);
       if(richer){try{localStorage.setItem('fp_'+k,JSON.stringify(cv))}catch(e){};apply[k](cv);changed=true}
       else csSave(k,lv);
@@ -48,7 +48,7 @@ const quoteOfDay=()=>QUOTES[Math.floor(Date.now()/864e5)%QUOTES.length];
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')}catch(_){}setTimeout(()=>e.remove(),1800)}
 
 const TABS=[['plan','🏠','Сегодня'],['food','🥗','Питание'],['prog','📈','Прогресс'],['more','☰','Ещё']];
-const SUBTABS=['tech','mech','bio','tools','sup','health','about'];
+const SUBTABS=['tech','mech','bio','tools','sup','health','about','fit'];
 
 function renderNav(){
   const n=$('#nav');
@@ -74,9 +74,9 @@ function render(){
   if(S.screen==='guide'&&S.g){v.innerHTML=guideScreen();bindGuide();return}
   if(S.screen==='session'&&S.sess){v.innerHTML=sessionScreen();bindSession();return}
   if(S.screen==='summary'&&S.summary){v.innerHTML=summaryScreen();$('#sumok').onclick=()=>{S.screen=null;S.summary=null;render()};$('#share').onclick=()=>shareSummary();return}
-  const map={plan:planScreen,tech:techScreen,mech:mechScreen,bio:bioScreen,food:foodScreen,prog:progScreen,tools:toolsScreen,sup:supScreen,health:healthScreen,about:aboutScreen,more:moreScreen};
+  const map={plan:planScreen,tech:techScreen,mech:mechScreen,bio:bioScreen,food:foodScreen,prog:progScreen,tools:toolsScreen,sup:supScreen,health:healthScreen,about:aboutScreen,fit:fitScreen,more:moreScreen};
   v.innerHTML=(SUBTABS.includes(S.tab)?'<button class="back" id="moreback">‹ Ещё</button>':'')+map[S.tab]()+`<div class="disc">Неофициальное приложение в духе легенды бодибилдинга. Не связано с Ронни Коулманом.</div>`;
-  ({plan:bindPlan,tech:bindTech,mech:()=>{},bio:bindBio,food:bindFood,prog:bindProg,tools:bindTools,sup:()=>{},health:bindHealth,about:bindAbout,more:bindMore})[S.tab]();
+  ({plan:bindPlan,tech:bindTech,mech:()=>{},bio:bindBio,food:bindFood,prog:bindProg,tools:bindTools,sup:()=>{},health:bindHealth,about:bindAbout,fit:bindFit,more:bindMore})[S.tab]();
   const mb=$('#moreback');if(mb)mb.onclick=()=>{S.tab='more';render()};
 }
 

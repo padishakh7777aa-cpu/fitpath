@@ -9,7 +9,7 @@ const states=[
  ['start',()=>{S.level=null;S.ob=null;render()}],
  ['today',()=>{S.level='advanced';S.prof.set=true;S.prog='a-ul4';store.set('onb',true);S.tab='plan';S.screen=null;render()}],
  ['food',()=>{S.tab='food';render()}],['progress',()=>{S.tab='prog';render()}],['more',()=>{S.tab='more';render()}],
- ['about',()=>{S.tab='about';render()}],['exercise',()=>{S.tab='plan';S.ex='squat';render()}],
+ ['about',()=>{S.tab='about';render()}],['fit',()=>{S.tab='fit';S.cw=null;render()}],['fit-timer',()=>{S.tab='fit';S.cw={id:'hiit',i:0,end:Date.now()+999999,acc:{mod:0,hard:0}};render()}],['exercise',()=>{S.tab='plan';S.ex='squat';render()}],
  ['guide-intro',()=>{S.ex=null;S.tab='plan';startGuide('a-ul4',0)}]
 ];
 const agg={};

@@ -38,7 +38,8 @@ function weekQuest(){
    {id:'plan',ico:'🎯',t:`Выполни ${freq} ${plural(freq,['тренировку','тренировки','тренировок'])} по плану`,cur:cur.days,goal:freq},
    {id:'pr',ico:'📈',t:'Побей личный рекорд в любом упражнении',cur:cur.prs,goal:1},
    {id:'ton',ico:'🏗️',t:'Подними больше, чем на прошлой неделе',cur:prev.ton&&cur.ton>prev.ton?1:0,goal:1,off:!prev.ton},
-   {id:'bw',ico:'⚖️',t:'Запиши вес тела дважды',cur:cur.bwN,goal:2}
+   {id:'bw',ico:'⚖️',t:'Запиши вес тела дважды',cur:cur.bwN,goal:2},
+   {id:'cardio',ico:'🫀',t:'Сделай два кардио-занятия',cur:cardioWeekCount(),goal:2}
   ].filter(q=>!q.off);
   const q=list[idx%list.length];q.wk=ws;q.done=q.cur>=q.goal;q.cur=Math.min(q.cur,q.goal);return q;
 }
