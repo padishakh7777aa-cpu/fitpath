@@ -216,10 +216,11 @@ function finishGuided(){
   const g=S.g,P=progById(g.pid),D=guideDay(g);
   const work=g.res.filter(x=>x.t==='work');
   if(!work.length){guideCleanup();S.g=null;store.set('gsess',null);S.screen=null;render();return}
-  let tonnage=0;const sug=[],by={};
+  let tonnage=0;const sug=[],by={},prs=[];
   work.forEach(x=>{(by[x.ei]=by[x.ei]||[]).push(x)});
   Object.keys(by).forEach(ei=>{
     const e=D.ex[+ei],k=exKey(e.id),a=S.log[k]||(S.log[k]=[]),pr=parseR(e.r);
+    const prior=a.slice(),pr1=findPR(prior,by[ei]);if(pr1)prs.push({name:exName(e.id),w:pr1.w,r:pr1.r});
     by[ei].forEach(x=>{tonnage+=x.w*x.r;a.push({d:today().slice(5),ts:Date.now(),w:x.w,r:x.r,p:P.id,fb:x.fb||'ok'})});
     const ok=by[ei].length>=e.s&&by[ei].every(x=>x.r>=pr.hi&&x.fb!=='hard');
     if(ok&&!BWEX.includes(k))sug.push(`${exName(e.id)} → +${['curl','pushdown','ohext'].includes(k)?'1,25':'2,5'} кг`);
@@ -227,6 +228,6 @@ function finishGuided(){
   });
   store.set('log',S.log);S.done[today()]=D.n;store.set('done',S.done);
   const mins=Math.max(1,Math.round((Date.now()-g.start)/60000));
-  S.summary={name:D.n,tonnage:Math.round(tonnage),sets:work.length,mins,sug};
+  S.summary={name:D.n,tonnage:Math.round(tonnage),sets:work.length,mins,sug,prs};
   guideCleanup();S.g=null;store.set('gsess',null);S.screen='summary';hap('heavy');render();
 }

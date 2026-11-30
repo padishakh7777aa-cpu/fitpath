@@ -52,7 +52,7 @@ async function playerMx(wrap,key,opts={}){
   const clip=clip0.clone();
   const animRoot=root;
   const mixer=new T.AnimationMixer(animRoot),action=mixer.clipAction(clip);action.play();
-  const D=clip.duration;
+  const D=clip.duration,tpm=(typeof tempoFor==='function')?tempoFor(key):null,PD=tpm?tpm.T:D;
   const cam=new T.PerspectiveCamera(32,w/h,5,3000);
   const st={speed:1,paused:false,t:0,last:performance.now(),reps:0,cyc:0,onPhase:null,onRep:null,
     az:.6,azT:.6,pol:.17,spin:false,drag:false,raf:0};
@@ -65,8 +65,8 @@ async function playerMx(wrap,key,opts={}){
   function loop(now){
     const dt=Math.min(.05,(now-st.last)/1000);st.last=now;
     if(!st.paused){
-      st.t+=dt*st.speed;mixer.setTime(st.t%D);
-      const c=st.t/D,cyc=c-Math.floor(c),ph=cyc<.5?0:1;
+      st.t+=dt*st.speed;mixer.setTime((st.t%PD)/PD*D);
+      const c=st.t/PD,cyc=c-Math.floor(c),ph=cyc<.5?0:1;
       if(ph!==st.cyc){st.cyc=ph;st.onPhase&&st.onPhase(ph)}
       const n=Math.floor(c);if(n!==st.reps){st.reps=n;st.onRep&&st.onRep(n)}
     }

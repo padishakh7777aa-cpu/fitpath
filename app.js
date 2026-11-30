@@ -1,4 +1,4 @@
-const APP_VERSION='2.0.4';
+const APP_VERSION='2.1.0';
 // ---- ленивая загрузка 3D (three.js, персонаж): подгружается в фоне после первого экрана ----
 const ASSET_Q=(()=>{try{const s=document.currentScript&&document.currentScript.src||'';return s.includes('?')?'?'+s.split('?')[1]:''}catch(e){return ''}})();
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
@@ -141,9 +141,9 @@ function exScreen(k){
   <div class="stage3" id="figwrap"><div class="phase" id="ph">${e.phases[0]}</div><div class="reps" id="rp">Повтор 1</div><div class="hintdrag">☝ покрути пальцем</div></div>
   <div class="views" id="views"><button data-v="0">Сбоку</button><button data-v="35" class="on">3/4</button><button data-v="90">Спереди</button><button data-v="spin">⟳ Вращать</button></div>
   <div class="ctrl"><button class="btn ghost small" id="pp">⏸ Пауза</button><button class="btn ghost small" id="sp">🐢 Медленно</button></div>
-  <h2>Как делать</h2><div class="card"><ol style="padding-left:20px;margin:0">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>${mechHtml(k)}
-  <h2>Частые ошибки</h2><div class="card">${e.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}</div>
-  <div class="card"><b>Темп:</b> ${e.tempo}</div>${logHtml(k)}`;
+  <h2>Как делать</h2><div class="card"><ol style="padding-left:20px;margin:0">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+  <div class="card"><b>Темп:</b> ${e.tempo}</div>
+  <details class="card"><summary>Подробнее: ошибки, рычаги, травмы</summary><h2>Частые ошибки</h2>${e.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}${mechHtml(k)}</details>${logHtml(k)}`;
 }
 function bindEx(k){
   const e=EX[k];
