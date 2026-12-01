@@ -1,4 +1,4 @@
-const APP_VERSION='2.2.0';
+const APP_VERSION='3.0.0';
 // ---- ленивая загрузка 3D (three.js, персонаж): подгружается в фоне после первого экрана ----
 const ASSET_Q=(()=>{try{const s=document.currentScript&&document.currentScript.src||'';return s.includes('?')?'?'+s.split('?')[1]:''}catch(e){return ''}})();
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
@@ -211,15 +211,8 @@ function calcNutrition(p){
 }
 const r5=x=>Math.max(5,Math.round(x/5)*5);
 function mealPlan(r,variant){
-  const meals=[['Завтрак',.25,0],['Обед',.3,1],['Перекус / до тренировки',.2,2],['Ужин',.25,3]];
-  const pick=(arr,i)=>arr[(i+variant)%arr.length];
-  return meals.map(([n,f,i])=>{
-    const P=r.prot*f,C=r.carb*f,F=r.fat*f;
-    const pf=pick(i===0?[FOODS.protein[4],FOODS.protein[5]]:FOODS.protein.slice(0,4),i),cf=pick(i===0?[FOODS.carb[2]]:[FOODS.carb[0],FOODS.carb[1],FOODS.carb[3],FOODS.carb[4]],i),ff=pick(FOODS.fat,i);
-    const pg=r5(P/(pf[1]/100)*.85),cg=r5((C-pg*pf[2]/100)/(cf[2]/100)),fatLeft=F-pg*pf[3]/100-cg*cf[3]/100;
-    const fg=fatLeft>3?r5(fatLeft/(ff[3]/100)):0;
-    return {n,items:[`${pg} г ${pf[0]}`,`${cg} г ${cf[0]}`,...(fg?[`${fg} г ${ff[0]}`]:[]),'овощи / зелень без ограничений'],f};
-  });
+  // те же расчёты, что и в меню на неделю (plus.js), чтобы дневной план и список покупок сходились
+  return dayMenu(r,variant,store.get('veg',false)).map(m=>({n:m.n==='Перекус'?'Перекус / до тренировки':m.n,items:[...m.items.map(([n,g])=>`${g} г ${n}`),'овощи / зелень без ограничений']}));
 }
 const GOALN={mass:'набор массы',cut:'похудение',keep:'поддержание формы'};
 function mySupps(){
@@ -236,8 +229,8 @@ function foodScreen(){
   if(!p.set){
     return `<div class="hero"><div class="q">Посчитаем питание</div><div class="tr">Один раз введи 4 цифры — дальше всё готово</div></div>
     <div class="card"><label>Пол</label><div class="seg" id="sexseg"><button data-v="m" class="${p.sex==='m'?'on':''}">Мужской</button><button data-v="f" class="${p.sex==='f'?'on':''}">Женский</button></div>
-     <div class="grid2"><div><label>Возраст</label><input id="age" type="number" inputmode="numeric" value="${p.age}"></div><div><label>Вес, кг</label><input id="w" type="number" inputmode="decimal" value="${p.w}"></div></div>
-     <label>Рост, см</label><input id="h" type="number" inputmode="numeric" value="${p.h}">
+     <div class="grid2"><div><label for="age">Возраст</label><input id="age" type="number" inputmode="numeric" value="${p.age}"></div><div><label for="w">Вес, кг</label><input id="w" type="number" inputmode="decimal" value="${p.w}"></div></div>
+     <label for="h">Рост, см</label><input id="h" type="number" inputmode="numeric" value="${p.h}">
      <button class="btn xl" id="calc" style="margin-top:14px">Рассчитать</button></div>`;
   }
   const r=calcNutrition(p),v=S.meal||0,mp=mealPlan(r,v);
@@ -251,14 +244,15 @@ function foodScreen(){
   <div class="row sb"><h2 style="margin:0">Что съесть сегодня</h2><button class="btn small ghost" id="shuffle">🔀 Другое</button></div>
   <div class="card meal"><table>${mp.map(m=>`<tr><td><b>${m.n}</b></td><td>${m.items.filter(x=>!/овощи/.test(x)).map(i=>`• ${i}`).join('<br>')}</td></tr>`).join('')}</table>
    <div class="hint" style="margin-top:6px">Вес указан в сыром или сухом виде. Добавляй овощи без ограничений.</div></div>
+  ${menuBlock(r)}
   <h2>Просто о питании</h2><div class="card"><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
   <h2>Спортпит для тебя</h2>${mySupps().map(s=>`<div class="sup"><b>${s[0]}</b><div>${s[1]}</div><div class="hint">${s[2]}</div></div>`).join('')}
   <div class="hint" style="margin:6px 0"><a href="#" id="allsup" class="lnk">Весь список добавок и что не нужно</a></div>
   <details class="card"><summary>⚙️ Уточнить расчёт</summary>
    <label>Цель</label><div class="seg" id="goal">${[['mass','Набор массы'],['cut','Похудение'],['keep','Форма']].map(([x,t])=>`<button data-v="${x}" class="${p.goal===x?'on':''}">${t}</button>`).join('')}</div>
-   <label>Сколько тренируешься</label><select id="act">${[[1.2,'Почти не двигаюсь'],[1.375,'1–3 тренировки в неделю'],[1.55,'3–5 тренировок в неделю'],[1.725,'6–7 тренировок в неделю']].map(([x,t])=>`<option value="${x}" ${p.act==x?'selected':''}>${t}</option>`).join('')}</select>
-   <div class="grid2"><div><label>Возраст</label><input id="age" type="number" value="${p.age}"></div><div><label>Вес, кг</label><input id="w" type="number" value="${p.w}"></div></div>
-   <label>Рост, см</label><input id="h" type="number" value="${p.h}"></details>
+   <label for="act">Сколько тренируешься</label><select id="act">${[[1.2,'Почти не двигаюсь'],[1.375,'1–3 тренировки в неделю'],[1.55,'3–5 тренировок в неделю'],[1.725,'6–7 тренировок в неделю']].map(([x,t])=>`<option value="${x}" ${p.act==x?'selected':''}>${t}</option>`).join('')}</select>
+   <div class="grid2"><div><label for="age">Возраст</label><input id="age" type="number" value="${p.age}"></div><div><label for="w">Вес, кг</label><input id="w" type="number" value="${p.w}"></div></div>
+   <label for="h">Рост, см</label><input id="h" type="number" value="${p.h}"></details>
   <div class="hint">Это ориентир на 2–3 недели. Если вес не меняется, поменяй калории на 5–10%. При болезнях и беременности — только после врача.</div>`;
 }
 function bindFood(){
@@ -271,6 +265,7 @@ function bindFood(){
   ['act','age','w','h'].forEach(i=>{const e=$('#'+i);if(e)e.onchange=()=>{read();redraw()}});
   const sh=$('#shuffle');if(sh)sh.onclick=()=>{S.meal=((S.meal||0)+1)%6;hap();redraw()};
   const as=$('#allsup');if(as)as.onclick=e=>{e.preventDefault();S.tab='sup';render()};
+  bindMenu();
 }
 
 /* ---------- Добавки ---------- */

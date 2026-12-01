@@ -2,6 +2,7 @@
 const GD={player:null,key:null,rest:null,timer:null,token:0};
 const RATIO={squat:[.6,.9,1.2],bench:[.5,.8,1],deadlift:[.7,1.1,1.5],ohp:[.35,.55,.7],row:[.4,.6,.8],rdl:[.5,.8,1],curl:[.2,.3,.4],hipthrust:[.6,1,1.5],calf:[.5,.8,1],lunge:[.3,.45,.6],pulldown:[.5,.7,.9],pushdown:[.25,.4,.5],ohext:[.15,.25,.35]};
 const BWEX=['pushup','plank','pullup','dips'];
+const isBW=(e,k)=>BWEX.includes(k)||!!(e&&e.bw);
 const lvI=()=>({beginner:0,advanced:1,pro:2}[S.level]||0);
 const r25=x=>Math.max(0,Math.round(x/2.5)*2.5);
 function plain(s){
@@ -23,13 +24,14 @@ function parseR(r){
   return {lo:+nums[0],hi:+nums[nums.length-1],timed:/сек/.test(r),open:/отказ|макс/.test(r)};
 }
 function suggestWeight(e,key){
-  if(BWEX.includes(key))return 0;
-  const a=S.log[key]||[];
+  if(isBW(e,key))return 0;
+  const a=(S.log[key]||[]).filter(x=>x.w>0),rf=(typeof returnFactor==='function')?returnFactor():1;
   if(a.length){
     const lastD=a[a.length-1].d,sess=a.filter(x=>x.d===lastD),w=Math.max(...sess.map(x=>x.w)),pr=parseR(e.r);
     const hard=sess.some(x=>x.fb==='hard'),ok=sess.every(x=>x.r>=pr.hi)&&!hard;
     const inc=['curl','pushdown','ohext'].includes(key)?1.25:2.5;
-    return ok?w+inc:hard?Math.max(0,w-2.5):w;
+    const res=ok?w+inc:hard?Math.max(0,w-2.5):w;
+    return rf<1?Math.max(0,r25(res*rf)):res;
   }
   const ratio=RATIO[key];
   if(ratio&&S.prof&&S.prof.w)return r25(S.prof.w*ratio[lvI()]);
@@ -49,14 +51,15 @@ function buildSteps(g){
   D.ex.forEach((e,ei)=>{
     const key=exKey(e.id),pr=parseR(e.r),base=g.w[ei]??g.base[ei];
     if(ei===0&&base>0&&!pr.timed)[[.4,8],[.6,5],[.8,3]].forEach(([f,r])=>steps.push({t:'warm',ei,w:r25(base*f),r,rest:40}));
-    for(let si=0;si<e.s;si++)steps.push({t:'work',ei,si,sets:e.s,r:pr.timed?pr.hi:Math.min(pr.hi,pr.open?pr.hi:pr.hi),rest:e.rest,pr});
+    const ns=(ei>0&&e.s>2&&g.light)?e.s-1:e.s;
+    for(let si=0;si<ns;si++)steps.push({t:'work',ei,si,sets:ns,r:pr.timed?pr.hi:Math.min(pr.hi,pr.open?pr.hi:pr.hi),rest:e.rest,pr});
   });
   return steps;
 }
 function startGuide(pid,di){
   const P=progById(pid),D=P.days[di],base={};
   D.ex.forEach((e,ei)=>{const k=exKey(e.id),w=suggestWeight(e,k);base[ei]=w==null?0:w});
-  S.g={pid,di,start:Date.now(),i:0,phase:'intro',w:{},base,unk:D.ex.map((e,ei)=>suggestWeight(e,exKey(e.id))==null),res:[],cur:{}};
+  S.g={pid,di,start:Date.now(),light:(typeof needLighter==='function')&&needLighter(),i:0,phase:'intro',w:{},base,unk:D.ex.map((e,ei)=>suggestWeight(e,exKey(e.id))==null),res:[],cur:{}};
   store.set('gsess',S.g);S.screen='guide';render();
 }
 function gDur(g){const D=guideDay(g);let s=0;D.ex.forEach(e=>{s+=e.s*(45+e.rest)});return Math.round(s/60)}
@@ -142,13 +145,13 @@ function gIntro(g,D,steps){
   $('#gbody').innerHTML=`<h1 style="margin:12px 0 4px">${D.n}</h1><div class="hint">${D.ex.length} ${plural(D.ex.length,['упражнение','упражнения','упражнений'])} · около ${gDur(g)} минут</div>
   ${store.get('safety',false)?'':`<div class="warnbox" id="gsafe" style="font-size:13px"><b>Перед первой тренировкой</b><ul style="margin:6px 0 0;padding-left:18px"><li>Сделай короткую разминку 5 минут.</li><li>Выбирай вес, с которым техника остаётся чистой.</li><li>При боли в суставе, головокружении или боли в груди остановись.</li></ul></div>`}
   <button class="btn xl pulse" id="gstart" style="margin:12px 0">▶ Погнали!</button>
-  <div class="card"><table>${D.ex.map((e,ei)=>{const w=g.base[ei],k=exKey(e.id),bw=BWEX.includes(k);
+  <div class="card"><table>${D.ex.map((e,ei)=>{const w=g.base[ei],k=exKey(e.id),bw=isBW(e,k);
     return `<tr><td><b>${exName(e.id)}</b><div class="hint">${e.s} ${plural(e.s,['подход','подхода','подходов'])} по ${repsText(e.r)}</div></td><td style="text-align:right;white-space:nowrap">${bw?'вес тела':g.unk[ei]?'подберём':'<b>'+fw(w)+' кг</b>'}</td></tr>`}).join('')}</table></div>
   <div class="hint" style="text-align:center">Просто делай то, что показываю. Вес и отдых я подскажу.</div>`;
   $('#gstart').onclick=()=>{store.set('safety',true);hap('medium');beep(880,.08);g.phase='step';store.set('gsess',g);updateGuide()};
 }
 function gWork(g,D,steps,s){
-  const e=D.ex[s.ei],k=exKey(e.id),ex=EX[k],bw=BWEX.includes(k),warm=s.t==='warm';
+  const e=D.ex[s.ei],k=exKey(e.id),ex=EX[k],bw=isBW(e,k),warm=s.t==='warm';
   const w=warm?s.w:(g.w[s.ei]??g.base[s.ei]),pr=s.pr||{},timed=!warm&&pr.timed;
   g.cur={w:w||0,r:s.r};
   const unk=g.unk[s.ei]&&!warm&&!bw&&!timed&&!(g.w[s.ei]>0);
@@ -186,7 +189,7 @@ function gRest(g,D,steps,s,nx){
   const nw=nx?(nx.t==='warm'?nx.w:(g.w[nx.ei]??g.base[nx.ei])):0;
   $('#gbody').innerHTML=`<div style="text-align:center;margin-top:10px"><div class="hint">Отдых</div>
    <div class="ring" id="gring"><div class="ringin"><b id="gcount">0:00</b></div></div></div>
-   ${nx?`<div class="card"><div class="hint">Дальше</div><b>${exName(ne.id)}</b><div class="hint">${nx.t==='warm'?'Разминка':`Подход ${nx.si+1}/${nx.sets}`} · ${BWEX.includes(exKey(ne.id))?'вес тела':fw(nw)+' кг'} × ${nx.r}${parseR(ne.r).timed?' сек':''}</div></div>`:`<div class="card"><b>Это был последний подход 🎉</b><div class="hint">Нажми «Завершить», чтобы увидеть итоги.</div></div>`}
+   ${nx?`<div class="card"><div class="hint">Дальше</div><b>${exName(ne.id)}</b><div class="hint">${nx.t==='warm'?'Разминка':`Подход ${nx.si+1}/${nx.sets}`} · ${isBW(ne,exKey(ne.id))?'вес тела':fw(nw)+' кг'} × ${nx.r}${parseR(ne.r).timed?' сек':''}</div></div>`:`<div class="card"><b>Это был последний подход 🎉</b><div class="hint">Нажми «Завершить», чтобы увидеть итоги.</div></div>`}
    ${last&&last.t==='work'?`<div class="card"><div class="hint" style="margin-bottom:6px">Как был подход?</div><div class="seg" id="gfb"><button data-f="hard">😅 Тяжело</button><button data-f="ok" class="on">👌 Нормально</button><button data-f="easy">😎 Легко</button></div></div>`:''}
    <div class="row" style="gap:8px"><button class="btn ghost" id="g30">+30 сек</button><button class="btn" id="gnext">${nx?'Дальше →':'🏁 Завершить'}</button></div>`;
   const fb=last&&last.t==='work'?last:null;
@@ -210,7 +213,7 @@ function updateNextCard(g,D,steps){
   // обновляем строку «Дальше» после выбора «тяжело/легко»
   const nx=steps[g.i+1];if(!nx||nx.t!=='work')return;const ne=D.ex[nx.ei],nw=g.w[nx.ei]??g.base[nx.ei];
   const card=document.querySelector('#gbody .card .hint:nth-child(3)');
-  if(card)card.textContent=`Подход ${nx.si+1}/${nx.sets} · ${BWEX.includes(exKey(ne.id))?'вес тела':fw(nw)+' кг'} × ${nx.r}${parseR(ne.r).timed?' сек':''}`;
+  if(card)card.textContent=`Подход ${nx.si+1}/${nx.sets} · ${isBW(ne,exKey(ne.id))?'вес тела':fw(nw)+' кг'} × ${nx.r}${parseR(ne.r).timed?' сек':''}`;
 }
 function finishGuided(){
   const g=S.g,P=progById(g.pid),D=guideDay(g);
@@ -223,7 +226,7 @@ function finishGuided(){
     const prior=a.slice(),pr1=findPR(prior,by[ei]);if(pr1)prs.push({name:exName(e.id),w:pr1.w,r:pr1.r});
     by[ei].forEach(x=>{tonnage+=x.w*x.r;a.push({d:today().slice(5),ts:Date.now(),w:x.w,r:x.r,p:P.id,fb:x.fb||'ok'})});
     const ok=by[ei].length>=e.s&&by[ei].every(x=>x.r>=pr.hi&&x.fb!=='hard');
-    if(ok&&!BWEX.includes(k))sug.push(`${exName(e.id)} → +${['curl','pushdown','ohext'].includes(k)?'1,25':'2,5'} кг`);
+    if(ok&&!isBW(e,k))sug.push(`${exName(e.id)} → +${['curl','pushdown','ohext'].includes(k)?'1,25':'2,5'} кг`);
     if(by[ei].some(x=>x.fb==='hard'))sug.push(`${exName(e.id)}: было тяжело — в следующий раз вес чуть ниже`);
   });
   store.set('log',S.log);S.done[today()]=D.n;store.set('done',S.done);

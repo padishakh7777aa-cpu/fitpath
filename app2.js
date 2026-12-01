@@ -42,13 +42,16 @@ function planScreen(){
     <div class="hint">${D.ex.length} ${plural(D.ex.length,['упражнение','упражнения','упражнений'])} · около ${gDur({pid:P.id,di:nd})} минут</div><div class="hint" style="margin:6px 0 12px">${names}</div>
     <button class="btn xl pulse" id="gstartnow" data-gstart="${nd}">▶ Начать тренировку</button>
     <div class="hint" style="margin-top:8px;text-align:center">Я покажу, что делать, и подскажу вес. Ничего считать не нужно.</div></div>`;
-  return `<div class="row sb" style="margin:2px 0 8px"><b>${greeting()}</b><span class="flame" title="Серия недель подряд">${ws.n}🔥 <span class="hint" style="font-family:inherit;font-size:12px">нед.</span></span></div>
+  return `${enBanner()}<div class="row sb" style="margin:2px 0 8px"><b>${greeting()}</b><span class="flame" title="Серия недель подряд">${ws.n}🔥 <span class="hint" style="font-family:inherit;font-size:12px">нед.</span></span></div>
+  ${adaptBanners()}
   ${w.isDL?'<div class="warnbox" style="font-size:13px"><b>Лёгкая неделя.</b> Сегодня работаем полегче — так мышцы восстанавливаются и растут.</div>':''}
   ${main}
   <div class="card"><div class="ringrow">${weekRing(wc,target)}<div><div class="hint">На этой неделе</div><b>${wc>=target?'План недели выполнен!':'Ещё '+(target-wc)+' '+plural(target-wc,['тренировка','тренировки','тренировок'])}</b>
    <div class="hint" style="margin-top:6px">${ws.n?`Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.`:'Выполни '+weekNeed()+' '+plural(weekNeed(),['тренировку','тренировки','тренировок'])+', чтобы начать серию.'}${ws.frozen?' ❄ Один пропуск прощён.':''}</div></div></div></div>
   ${questCard()}
+  ${challengeCard()}
   ${fitCard()}
+  ${pauseButton()}
   <div class="quote">«${q[0]}»<div class="hint">${q[1]}</div></div>
   <details class="card"><summary>📋 Весь курс «${P.name}»</summary>
    ${P.days.map((d,di)=>`<div style="margin-top:10px"><b>${d.n}</b> <span class="hint">· ${d.focus}</span>
@@ -63,12 +66,17 @@ function progLibrary(){
    <div class="hint">${p.freq} дн/нед · ${p.weeks} нед</div></div>`;
   const others=lv.filter(l=>l!==mine);
   return `<button class="back" id="closelib">‹ Назад</button><h1>Другой курс</h1><p class="hint">Курсы для твоего уровня: ${LEVELS[mine].name}.</p>`+
-   PROGS.filter(p=>p.lvl===mine).map(card).join('')+
-   `<details class="card"><summary>Курсы других уровней</summary>`+others.map(l=>`<h2>${LEVELS[l].ico} ${LEVELS[l].name}</h2>`+PROGS.filter(p=>p.lvl===l).map(card).join('')).join('')+`</details>`;
+   PROGS.filter(p=>p.lvl===mine&&!p.special).map(card).join('')+
+   `<details class="card"><summary>Курсы других уровней</summary>`+others.map(l=>`<h2>${LEVELS[l].ico} ${LEVELS[l].name}</h2>`+PROGS.filter(p=>p.lvl===l&&!p.special).map(card).join('')).join('')+`</details>`+
+   `<h2>Особые случаи</h2><p class="hint">Дом без инвентаря, возвращение после перерыва, спина, возраст 40+.</p>`+PROGS.filter(p=>p.special).map(p=>card(p).replace('<b>'+p.name+'</b>','<b>'+p.name+'</b> <span class="tag">'+p.special+'</span>')).join('')+
+   `<div class="card"><b>Женщинам</b><div class="hint">Отдельной программы не нужно: в метаанализе (Roberts 2020) относительный рост мышц и силы ног у женщин и мужчин был сходным. Фаза менструального цикла, по обзору 2023 года, не влияла на силу и результат тренировок. Выбирай любой курс по своему уровню и цели.</div></div>`;
 }
 function bindPlan(){
   document.querySelectorAll('[data-ex]').forEach(a=>a.onclick=e=>{e.preventDefault();hap();S.ex=a.dataset.ex;render()});
   document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{hap();S.tab=c.dataset.go;render()});
+  bindAdapt();
+  const eb=$('#enbnx');if(eb)eb.onclick=()=>{store.set('enbn',true);$('#enbn').remove()};
+  const cx=$('#chalx');if(cx)cx.onclick=()=>{const c=incomingChallenge();if(c){store.set('chal',{...c,hidden:true});render()}};
   const pp=$('#pickprog');if(pp)pp.onclick=()=>{S.progPick=true;render()};
   document.querySelectorAll('[data-gstart]').forEach(x=>x.onclick=()=>{hap('medium');startGuide(curProg().id,+x.dataset.gstart)});
   const gr=$('#gresume');if(gr)gr.onclick=()=>{S.screen='guide';render()};
@@ -296,6 +304,7 @@ function progScreen(){
   const lab=weeks.map(w=>{const d=new Date(w);return d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')});
   const lastBw=bwPts.length?+bwPts[bwPts.length-1].y.toFixed(1):'';
   return `<h1>Прогресс</h1>
+  ${reviewCard()}
   ${weeklyReport()}
   <div class="card"><b>⚖️ Вес тела</b>
    <div class="logrow"><input id="bw_in" type="number" inputmode="decimal" step="0.1" placeholder="Вес сегодня, кг" value=""><button class="btn small" id="bw_save" style="width:auto">Записать</button></div>
@@ -326,7 +335,7 @@ const GOALS=[['mass','💪 Набрать массу'],['strength','🏋️ Ст
 function recommend(goal,days,lvl){
   const strength=['a-str4','p-ul5','a-ul4','b-fb3','a-fb3'],mass=['a-ul4','a-fb3','a-ppl6','p-ul5','b-ul4','b-fb3'],cut=['b-fb3','a-fb3','a-ul4','b-ul4','p-fb2'];
   const pref={mass,strength,cut}[goal]||mass;
-  return PROGS.map(p=>{
+  return PROGS.filter(p=>!p.special).map(p=>{
     let sc=0;const order=['beginner','advanced','pro'];
     sc+=p.lvl===lvl?50:Math.abs(order.indexOf(p.lvl)-order.indexOf(lvl))===1?10:-40;
     sc-=Math.abs(p.freq-days)*12;if(p.freq>days)sc-=25;
@@ -445,6 +454,7 @@ function bindStart(){
 function moreScreen(){
   const items=[['fit','🌍','Моя форма','Кардио, тесты, минимум для здоровья'],['tech','🎬','Техника упражнений','3D-показ каждого упражнения'],['food','🥗','Питание','Сколько есть и что'],['sup','💊','Спортпит','Что работает, а что нет'],['bio','🧬','Восстановление и сон','Режим дня, готовность'],['mech','🧠','Как растут мышцы','Простыми словами и подробно'],['tools','🧰','Инструменты','Калькуляторы, таймер'],['health','❤️','Здоровье','Анализы и безопасность'],['change','🔁','Сменить цель или опыт','Подобрать курс заново'],['about','ℹ️','О приложении','Версия, данные, условия']];
   return `<h1>Ещё</h1>${items.map(([id,i,t,d])=>`<div class="card click row" data-go="${id}" style="gap:14px"><div style="font-size:28px">${i}</div><div><b>${t}</b><div class="hint">${d}</div></div></div>`).join('')}
+   <div class="card click row" id="chalsend" style="gap:14px"><div style="font-size:28px">⚔️</div><div><b>Бросить вызов другу</b><div class="hint">Сравни свою неделю с его</div></div></div>
    <div class="card click row" id="invite" style="gap:14px"><div style="font-size:28px">🤝</div><div><b>Пригласить друга</b><div class="hint">Вместе тренироваться веселее</div></div></div>
    <div class="card click row" id="freeopen" style="gap:14px"><div style="font-size:28px">✍️</div><div><b>Свободная тренировка</b><div class="hint">Записать подходы самому</div></div></div>`;
 }
@@ -452,6 +462,7 @@ function bindMore(){
   document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{hap();const id=c.dataset.go;
     if(id==='change'){S.level=null;S.ob=null;render();return}
     S.tab=id;render()});
+  const cs2=$('#chalsend');if(cs2)cs2.onclick=()=>{hap('medium');sendChallenge()};
   const f=$('#freeopen');if(f)f.onclick=()=>{hap('medium');startFree()};
   const iv=$('#invite');if(iv)iv.onclick=()=>{hap();const url='https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0].split('?')[0])+'&text='+encodeURIComponent('Тренируюсь в LIGHTWEIGHT: приложение само ведёт по тренировке, подсказывает вес и отдых. Попробуй!');
     try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);return}}catch(e){}window.open(url,'_blank')};
@@ -463,6 +474,7 @@ function aboutScreen(){
   <div class="card"><b>LIGHTWEIGHT</b> · версия ${APP_VERSION}<div class="hint">Тренировки с гидом, 3D-техника, питание и прогресс в Telegram.</div>
    <div class="hint" style="margin-top:6px">Неофициальный проект в духе легенды бодибилдинга. Не связан с Ронни Коулманом и не одобрен им.</div></div>
   <details class="card"><summary>Зачем в приложении игровые элементы</summary><p class="hint" style="color:var(--text)">Метаанализ 2021 года (16 исследований): игровые приложения умеренно повышали физическую активность (SMD 0,34), уровень доказательств умеренный, исследования в основном на здоровых людях. Отдельно серии и награды как причина эффекта не изучены, поэтому приложение награждает регулярность и прогресс, а не объём, и прощает один пропуск недели.</p>${srcList(['gamif2021'])}</details>
+  ${langSwitch()}
   <div class="card legal"><b>Здоровье и безопасность</b>
    <p>Приложение даёт общую информацию о тренировках и питании и <b>не заменяет врача</b>. Перед началом занятий проконсультируйся с врачом, если у тебя есть заболевания, травмы, беременность или ты давно не тренировался.</p>
    <p>Остановись и прекрати упражнение при боли в суставах, головокружении, боли в груди или одышке. Веса и подходы в приложении — ориентир, подбирай нагрузку по самочувствию.</p>
@@ -474,14 +486,22 @@ function aboutScreen(){
   <div class="card"><b>Твои данные</b>
    <div class="hint" style="margin:4px 0 8px">Скопируй резервную копию или полностью удали данные.</div>
    <button class="btn ghost" id="exp">📋 Скопировать данные</button>
+   <button class="btn ghost" id="csvlog" style="margin-top:8px">⬇️ Журнал подходов (CSV)</button>
+   <button class="btn ghost" id="csvcar" style="margin-top:8px">⬇️ Кардио (CSV)</button>
+   <details style="margin-top:10px"><summary>⬆️ Импорт данных</summary><div class="hint" style="margin:6px 0">Вставь резервную копию (JSON) или кардио из часов в формате CSV: date,minutes,intensity (mod или hard). Прямой связи с Apple Health и Garmin нет: выгрузи данные из их приложения в CSV.</div><textarea id="imptxt" rows="4" style="width:100%" aria-label="Данные для импорта"></textarea><input type="file" id="impfile" accept=".json,.csv,.txt" aria-label="Файл для импорта" style="margin-top:6px"><button class="btn" id="impgo" style="margin-top:8px">Импортировать</button></details>
    <button class="btn ghost" id="wipe" style="margin-top:8px;border-color:var(--bad);color:var(--bad)">🗑 Удалить все данные</button></div>`;
 }
 function bindAbout(){
+  document.querySelectorAll('#langseg button').forEach(b=>b.onclick=()=>{hap();setLang(b.dataset.l)});
   const ex=$('#exp');if(ex)ex.onclick=async()=>{
     const data={};Object.keys(localStorage).filter(k=>k.startsWith('fp_')).forEach(k=>{try{data[k]=JSON.parse(localStorage.getItem(k))}catch(e){data[k]=localStorage.getItem(k)}});
     const txt=JSON.stringify({app:'lightweight',version:APP_VERSION,exported:new Date().toISOString(),data});
     try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){
       const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Скопировано')}catch(_){toast('Не удалось скопировать')}t.remove()}};
+  const dl=(id,name,fn)=>{const b=$(id);if(b)b.onclick=async()=>{const t=fn();if(!downloadText(name,t)){try{await navigator.clipboard.writeText(t);toast('Скопировано')}catch(e){toast('Не удалось скачать')}}else toast('Файл сохранён')}};
+  dl('#csvlog','lightweight-log.csv',logCsv);dl('#csvcar','lightweight-cardio.csv',cardioCsv);
+  const ifl=$('#impfile');if(ifl)ifl.onchange=()=>{const f=ifl.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#imptxt').value=String(r.result)};r.readAsText(f)};
+  const ig=$('#impgo');if(ig)ig.onclick=()=>{const res=importText($('#imptxt').value);toast(res.msg);if(res.ok){hap('medium');setTimeout(()=>render(),300)}};
   const w=$('#wipe');if(w)w.onclick=()=>{
     if(!confirm('Удалить все данные: журнал, прогресс, настройки? Это нельзя отменить.'))return;
     Object.keys(localStorage).filter(k=>k.startsWith('fp_')).forEach(k=>localStorage.removeItem(k));

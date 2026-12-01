@@ -23,6 +23,8 @@ jobs:
       - run: node tests/biomech-audit.js
       - run: node tests/qa-game.js
       - run: node tests/qa-fit.js
+      - run: node tests/qa-plus.js
+      - run: node tests/qa-lang.js
   bot-worker:
     runs-on: ubuntu-latest
     timeout-minutes: 10

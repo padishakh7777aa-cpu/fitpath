@@ -13,6 +13,7 @@ function weeklyStreak(){
     const ws=ws0-i*WEEK;if(ws<first)break;
     if(doneInWeek(ws)>=need){n++;if(pending){frozen=true;pending=false}}
     else if(i===0){/* текущая неделя ещё идёт */}
+    else if(typeof weekPaused==='function'&&weekPaused(ws)){/* пауза: неделя нейтральна */}
     else{if(used)break;used=true;pending=true}
   }
   return {n,frozen,curKept};

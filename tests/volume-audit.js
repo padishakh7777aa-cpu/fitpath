@@ -11,13 +11,13 @@ const TX=[[/Разгибания на блоке|Трицепс|Французс
 const groups=e=>{if(!e.id.startsWith('text:'))return ID[e.id]||[];const n=e.id.slice(5);for(const [re,g] of TX)if(re.test(n))return g;return[]};
 const RNG={chest:[8,12,22],back:[8,14,25],quads:[6,12,20],hams:[4,10,20],glutes:[0,4,16],delts:[8,16,26],biceps:[8,14,26],triceps:[6,10,18],calves:[8,12,20],abs:[0,16,25]};
 const names={chest:'Грудь',back:'Спина',quads:'Квадр.',hams:'Бицепс бедра',glutes:'Ягодицы',delts:'Плечи',biceps:'Бицепс',triceps:'Трицепс',calves:'Икры',abs:'Пресс'};
-const BY_DESIGN={'b-fb3':'новичку достаточно меньше минимума','p-fb2':'программа поддержания, не для роста'};
+const BY_DESIGN={'b-fb3':'новичку достаточно меньше минимума','p-fb2':'программа поддержания, не для роста','x-home3':'дома без инвентаря: нагрузка на спину и плечи ограничена','x-return':'возвращение: мягкий объём первые недели','x-back':'щадящая: без тяжёлой тяги','x-40':'умеренный объём 40+'};
 let warn=0,explained=0;const lines=[];
 ctx.PROGS.forEach(p=>{
   const w={};let unk=[];
   const rep=Math.max(1,p.freq/p.days.length); // дни, описанные один раз, но выполняемые несколько раз в неделю
   p.days.forEach(d=>d.ex.forEach(e=>{const g=groups(e);if(!g.length)unk.push(e.id);const s=(+e.s||0)*rep;g.forEach(k=>w[k]=(w[k]||0)+s)}));
-  const hit=p.id==='p-fb2';const row=[];
+  const hit=p.id==='p-fb2'||p.id==='x-return';const row=[];
   for(const k of Object.keys(RNG)){
     const v=w[k]||0,[mev,,mrv]=RNG[k];let flag='';
     if(['chest','back','quads','delts'].includes(k)&&v<mev&&!hit){flag=BY_DESIGN[p.id]?'ⓘ':'⚠↓';BY_DESIGN[p.id]?explained++:warn++}
