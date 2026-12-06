@@ -18,7 +18,7 @@ function weekInfo(P){
 }
 function weekBanner(P){
   const w=weekInfo(P);
-  if(w.isDL)return `<div class="warnbox"><b>⚠️ Неделя ${w.wk}: разгрузка</b><div class="hint" style="color:var(--text)">Сделай по 2 подхода на упражнение, вес −10%, запас повторов 3–4. Это не слабость: так мышцы и ЦНС восстанавливаются и растут дальше.</div></div>`;
+  if(w.isDL)return `<div class="warnbox"><b>Неделя ${w.wk}: разгрузка</b><div class="hint" style="color:var(--text)">Сделай по 2 подхода на упражнение, вес −10%, запас повторов 3–4. Это не слабость: так мышцы и ЦНС восстанавливаются и растут дальше.</div></div>`;
   return `<div class="card"><div class="row sb"><b>Неделя ${w.wk}${w.wk<=w.total?' из '+w.total:''}</b><span class="tag ${w.next&&w.next-w.wk<=1?'warn':''}">${w.next?'до разгрузки: '+(w.next-w.wk)+' нед':'цикл завершён — оцени прогресс'}</span></div>
    <div style="height:6px;border-radius:3px;background:var(--line);margin-top:8px"><div style="height:6px;border-radius:3px;background:var(--accent);width:${Math.min(100,Math.round(w.wk/w.total*100))}%"></div></div></div>`;
 }
@@ -36,28 +36,28 @@ function legacyPlanScreen(){
   const dots=[...Array(target)].map((_,i)=>`<span style="opacity:${i<wc?1:.28}">●</span>`).join('');
   const names=D.ex.slice(0,4).map(e=>exName(e.id)).join(' · ')+(D.ex.length>4?' …':'');
   let main;
-  if(S.g)main=`<div class="card cta"><div class="hint">Ты в процессе</div><h1 style="margin:2px 0 8px">${guideDay(S.g).n}</h1><button class="btn xl" id="gresume">▶ Продолжить тренировку</button></div>`;
+  if(S.g)main=`<div class="card cta"><div class="hint">Ты в процессе</div><h1 style="margin:2px 0 8px">${guideDay(S.g).n}</h1><button class="btn xl" id="gresume">Продолжить тренировку</button></div>`;
   else if(doneToday)main=`<div class="card cta"><div style="font-size:40px">✅</div><h1 style="margin:4px 0">На сегодня всё!</h1><div class="hint">Мышцы растут на отдыхе. Следующая тренировка: <b style="color:var(--text)">${D.n}</b></div></div>`;
   else main=`<div class="card cta"><div class="hint">Сегодня</div><h1 style="margin:2px 0 4px">${D.n}</h1>
     <div class="hint">${D.ex.length} ${plural(D.ex.length,['упражнение','упражнения','упражнений'])} · около ${gDur({pid:P.id,di:nd})} минут</div><div class="hint" style="margin:6px 0 12px">${names}</div>
-    <button class="btn xl pulse" id="gstartnow" data-gstart="${nd}">▶ Начать тренировку</button>
+    <button class="btn xl pulse" id="gstartnow" data-gstart="${nd}">Начать тренировку</button>
     <div class="hint" style="margin-top:8px;text-align:center">Я покажу, что делать, и подскажу вес. Ничего считать не нужно.</div></div>`;
-  return `${enBanner()}<div class="row sb" style="margin:2px 0 8px"><b>${greeting()}</b><span class="flame" title="Серия недель подряд">${ws.n}🔥 <span class="hint" style="font-family:inherit;font-size:12px">нед.</span></span></div>
+  return `${enBanner()}<div class="row sb" style="margin:2px 0 8px"><b>${greeting()}</b><span class="flame" title="Серия недель подряд">${ws.n} <span class="hint" style="font-family:inherit;font-size:12px">нед.</span></span></div>
   ${adaptBanners()}
   ${w.isDL?'<div class="warnbox" style="font-size:13px"><b>Лёгкая неделя.</b> Сегодня работаем полегче — так мышцы восстанавливаются и растут.</div>':''}
   ${main}
   <div class="card"><div class="ringrow">${weekRing(wc,target)}<div><div class="hint">На этой неделе</div><b>${wc>=target?'План недели выполнен!':'Ещё '+(target-wc)+' '+plural(target-wc,['тренировка','тренировки','тренировок'])}</b>
-   <div class="hint" style="margin-top:6px">${ws.n?`Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.`:'Выполни '+weekNeed()+' '+plural(weekNeed(),['тренировку','тренировки','тренировок'])+', чтобы начать серию.'}${ws.frozen?' ❄ Один пропуск прощён.':''}</div></div></div></div>
+   <div class="hint" style="margin-top:6px">${ws.n?`Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.`:'Выполни '+weekNeed()+' '+plural(weekNeed(),['тренировку','тренировки','тренировок'])+', чтобы начать серию.'}${ws.frozen?' Один пропуск прощён.':''}</div></div></div></div>
   ${questCard()}
   ${challengeCard()}
   ${fitCard()}
   ${pauseButton()}
   <div class="quote">«${q[0]}»<div class="hint">${q[1]}</div></div>
-  <details class="card"><summary>📋 Весь курс «${P.name}»</summary>
+  <details class="card"><summary>Весь курс «${P.name}»</summary>
    ${P.days.map((d,di)=>`<div style="margin-top:10px"><b>${d.n}</b> <span class="hint">· ${d.focus}</span>
     <div class="hint">${d.ex.map(e=>hasAnim(e.id)?`<a href="#" data-ex="${e.id}" style="color:var(--accent);text-decoration:none">${exName(e.id)}</a>`:exName(e.id)).join(' · ')}</div></div>`).join('')}</details>
   <details class="card"><summary>ℹ️ О курсе</summary><p>${plain(P.desc)}</p><p class="hint"><b>Как растёт нагрузка:</b> ${plain(P.prog)}</p><p class="hint"><b>Научная основа:</b> ${plain(P.science||'')}</p>
-   <button class="btn ghost small" id="pickprog">🔁 Другой курс</button></details>`;
+   <button class="btn ghost small" id="pickprog">Другой курс</button></details>`;
 }
 function progLibrary(){
   const lv=['beginner','advanced','pro'],mine=lv.includes(S.level)?S.level:'beginner';
@@ -67,7 +67,7 @@ function progLibrary(){
   const others=lv.filter(l=>l!==mine);
   return `<button class="back" id="closelib">‹ Назад</button><h1>Другой курс</h1><p class="hint">Курсы для твоего уровня: ${LEVELS[mine].name}.</p>`+
    PROGS.filter(p=>p.lvl===mine&&!p.special).map(card).join('')+
-   `<details class="card"><summary>Курсы других уровней</summary>`+others.map(l=>`<h2>${LEVELS[l].ico} ${LEVELS[l].name}</h2>`+PROGS.filter(p=>p.lvl===l&&!p.special).map(card).join('')).join('')+`</details>`+
+   `<details class="card"><summary>Курсы других уровней</summary>`+others.map(l=>`<h2>${LEVELS[l].name}</h2>`+PROGS.filter(p=>p.lvl===l&&!p.special).map(card).join('')).join('')+`</details>`+
    `<h2>Особые случаи</h2><p class="hint">Дом без инвентаря, возвращение после перерыва, спина, возраст 40+.</p>`+PROGS.filter(p=>p.special).map(p=>card(p).replace('<b>'+p.name+'</b>','<b>'+p.name+'</b> <span class="tag">'+p.special+'</span>')).join('')+
    `<div class="card"><b>Женщинам</b><div class="hint">Отдельной программы не нужно: в метаанализе (Roberts 2020) относительный рост мышц и силы ног у женщин и мужчин был сходным. Фаза менструального цикла, по обзору 2023 года, не влияла на силу и результат тренировок. Выбирай любой курс по своему уровню и цели.</div></div>`;
 }
@@ -102,13 +102,13 @@ function sessionScreen(){
   ${D.ex.map((e,ei)=>{const k=exKey(e.id),lw=lastW(k);
    return `<div class="card"><div class="row sb"><b>${hasAnim(e.id)?`<a href="#" data-ex="${e.id}" style="color:var(--accent);text-decoration:none">▶ ${exName(e.id)}</a>`:exName(e.id)}</b><span class="tag">RIR ${e.rir}</span></div>
    <div class="hint">${e.s}×${e.r} · отдых ${fmtRest(e.rest)}${lw?` · прошлый вес ${lw} кг`:''}</div>${e.note?`<div class="hint">${e.note}</div>`:''}
-   ${ss.free?`<button class="btn ghost small" data-addset="${ei}" style="margin-top:6px">+ подход</button> <button class="btn ghost small" data-delex="${ei}" style="margin-top:6px">✕ убрать</button>`:''}
+   ${ss.free?`<button class="btn ghost small" data-addset="${ei}" style="margin-top:6px">+ подход</button> <button class="btn ghost small" data-delex="${ei}" style="margin-top:6px">убрать</button>`:''}
    ${Array.from({length:e.s},(_,si)=>{const id=ei+'_'+si,d=ss.sets[id]||{};
     return `<div class="logrow set ${d.done?'ok':''}" data-id="${id}" data-ei="${ei}"><span class="hint" style="width:20px;align-self:center">${si+1}</span>
      <input type="number" inputmode="decimal" placeholder="${lw||'кг'}" value="${d.w??''}" ${d.done?'disabled':''}>
      <input type="number" inputmode="numeric" placeholder="повт" value="${d.r??''}" ${d.done?'disabled':''}>
      <button class="btn small" style="width:48px">${d.done?'✔':'○'}</button></div>`}).join('')}</div>`}).join('')}
-  <button class="btn" id="finish">🏁 Завершить тренировку</button><button class="btn ghost" id="cancelsess" style="margin-top:8px">Отменить</button>`;
+  <button class="btn" id="finish">Завершить тренировку</button><button class="btn ghost" id="cancelsess" style="margin-top:8px">Отменить</button>`;
 }
 function bindSession(){
   const ss=S.sess,D=sessDay(ss),P={name:ss.free?'Свободная тренировка':progById(ss.pid).name,id:ss.pid};
@@ -160,9 +160,9 @@ function summaryScreen(){
   return `<div class="hero"><div class="q">Тренировка выполнена</div><div class="tr">${s.name}</div></div>
   <div class="stats"><div><b>${s.sets}</b><span>${plural(s.sets,['подход','подхода','подходов'])}</span></div><div><b>${(s.tonnage/1000).toFixed(1)} т</b><span>тоннаж</span></div><div><b>${s.mins}'</b><span>минут</span></div></div>
   ${(s.prs||[]).map(prCard).join('')}
-  ${s.ach.length?`<h2>🏆 Новые достижения</h2>${s.ach.map(a=>`<div class="card" style="border-color:var(--accent)"><div class="row"><div style="font-size:34px">${a.ico}</div><div><b>${a.t}</b><div class="hint">${a.d}</div></div></div></div>`).join('')}`:''}
+  ${s.ach.length?`<h2>Новые достижения</h2>${s.ach.map(a=>`<div class="card" style="border-color:var(--accent)"><div class="row"><div class="ok-ic">${ic('check',22)}</div><div><b>${a.t}</b><div class="hint">${a.d}</div></div></div></div>`).join('')}`:''}
   ${s.sug.length?`<h2>В следующий раз</h2><div class="card"><ul>${s.sug.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'<div class="card hint">Закрой верх диапазона повторов во всех подходах — и приложение подскажет, когда повышать вес.</div>'}
-  <button class="btn" id="share">📤 Поделиться</button><button class="btn ghost" id="sumok" style="margin-top:8px">Готово</button>`;
+  <button class="btn" id="share">Поделиться</button><button class="btn ghost" id="sumok" style="margin-top:8px">Готово</button>`;
 }
 
 /* ---------- Таймер отдыха ---------- */
@@ -185,7 +185,7 @@ const srcList=ids=>`<ol class="src">${ids.map(id=>{const s=SRC[id];if(!s)return 
 function mechScreen(){
   return `<h1>Как растут мышцы</h1>
   <div class="card"><b>Коротко:</b> под каждой темой одна строка с главным советом. Нажми на карточку, чтобы увидеть, что показывают исследования, ограничения и источники.</div>
-  ${MECH.map(m=>`<details class="card"><summary>${m.ico} ${m.t} ${gradeTag(m.grade)}<span class="sub">${m.use[0]}</span></summary>
+  ${MECH.map(m=>`<details class="card"><summary>${m.t} ${gradeTag(m.grade)}<span class="sub">${m.use[0]}</span></summary>
    <b>Что показывают исследования</b><ul>${m.find.map(t=>`<li>${t}</li>`).join('')}</ul>
    <b>Как использовать</b><ul>${m.use.map(t=>`<li>${t}</li>`).join('')}</ul>
    <b>Ограничения</b><ul class="hint">${m.limits.map(t=>`<li>${t}</li>`).join('')}</ul>
@@ -205,17 +205,17 @@ function mechHtml(k){
 function bioScreen(){
   const R=S.ready;
   return `<h1>Биохакинг</h1><p class="hint">Инструменты оптимизации восстановления и работоспособности. Здесь только то, что имеет разумные доказательства.</p>
-  <div class="card"><b>⚡ Чек готовности сегодня</b><div class="hint">Простая эвристика на основе твоих ответов, не проверенная научная шкала.</div>
+  <div class="card"><b>Чек готовности сегодня</b><div class="hint">Простая эвристика на основе твоих ответов, не проверенная научная шкала.</div>
    <label>Сон, часов: <b id="v_sleep">7.5</b></label><input type="range" id="r_sleep" min="3" max="10" step="0.5" value="7.5">
    <label>Крепатура/усталость в мышцах: <b id="v_sore">2</b> (1 нет — 5 сильная)</label><input type="range" id="r_sore" min="1" max="5" value="2">
    <label>Стресс: <b id="v_str">2</b> (1 нет — 5 высокий)</label><input type="range" id="r_str" min="1" max="5" value="2">
    <label>Мотивация: <b id="v_mot">4</b> (1 нет — 5 высокая)</label><input type="range" id="r_mot" min="1" max="5" value="4">
    <label>Пульс покоя vs обычно: <b id="v_rhr">0</b> уд/мин</label><input type="range" id="r_rhr" min="-5" max="15" value="0">
    <button class="btn" id="ready" style="margin-top:10px">Оценить готовность</button><div id="readyout"></div></div>
-  <div class="card"><b>🕐 Протокол дня</b><div class="hint">Практическое расписание на основе обычных рекомендаций (кофеин не поздно, еда до и после тренировки). Это не научный протокол.</div>
+  <div class="card"><b>Протокол дня</b><div class="hint">Практическое расписание на основе обычных рекомендаций (кофеин не поздно, еда до и после тренировки). Это не научный протокол.</div>
    <div class="grid2"><div><label>Подъём</label><input type="time" id="p_wake" value="07:00"></div><div><label>Тренировка</label><input type="time" id="p_train" value="18:00"></div></div>
    <label>Отбой</label><input type="time" id="p_bed" value="23:00"><button class="btn" id="proto" style="margin-top:10px">Построить расписание</button><div id="protoout"></div></div>
-  ${BIO.map(m=>`<details class="card"><summary>${m.ico} ${m.t} ${gradeTag(m.grade)}<span class="sub">${m.use[0]}</span></summary><b>Что известно</b><ul>${m.find.map(t=>`<li>${t}</li>`).join('')}</ul><b>Как использовать</b><ul>${m.use.map(t=>`<li>${t}</li>`).join('')}</ul><b>Ограничения</b><ul class="hint">${m.limits.map(t=>`<li>${t}</li>`).join('')}</ul>${m.src.length?`<b>Источники</b>${srcList(m.src)}`:''}</details>`).join('')}
+  ${BIO.map(m=>`<details class="card"><summary>${m.t} ${gradeTag(m.grade)}<span class="sub">${m.use[0]}</span></summary><b>Что известно</b><ul>${m.find.map(t=>`<li>${t}</li>`).join('')}</ul><b>Как использовать</b><ul>${m.use.map(t=>`<li>${t}</li>`).join('')}</ul><b>Ограничения</b><ul class="hint">${m.limits.map(t=>`<li>${t}</li>`).join('')}</ul>${m.src.length?`<b>Источники</b>${srcList(m.src)}`:''}</details>`).join('')}
   <h2>Анализы: на что смотреть</h2><div class="card"><table><tr><th>Показатель</th><th>Ориентир</th></tr>${LABS.map(l=>`<tr><td><b>${l[0]}</b><div class="hint">${l[2]}</div></td><td>${l[1]}</td></tr>`).join('')}</table>
   <div class="hint" style="margin-top:6px">Нормы зависят от лаборатории, пола и возраста. Интерпретировать результаты должен врач. Сдавай раз в год и при ухудшении самочувствия.</div></div>
   <h2>Добавки по доказательности</h2>${BIOSUP.map(t=>`<div class="card">${gradeTag(t.tier)}<table>${t.items.map(i=>`<tr><td><b>${i[0]}</b></td><td>${i[1]}<div class="hint">${i[2]}${i[3]&&SRC[i[3]]?` <a href="${SRC[i[3]].u||'#'}" target="_blank" rel="noopener" style="color:var(--accent)">источник</a>`:''}</div></td></tr>`).join('')}</table></div>`).join('')}
@@ -235,10 +235,10 @@ function bindBio(){
     if(train<wake)train+=1440;if(bed<=wake)bed+=1440;
     const f=t=>{t=((t%1440)+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
     const cut=bed-9*60;
-    const ev=[[wake,'☀️ Свет 10–20 мин на улице/у окна, стакан воды 500 мл + щепотка соли'],[wake+90,'☕ Кофеин (если нужно) — после 90 мин с момента подъёма'],
-     [train-150,'🍽 Основной приём: белок 30–40 г + углеводы + мало жиров'],[train-45,train-45<=cut?'⚡ Кофеин 3 мг/кг (по желанию) + цитруллин 6–8 г':'⚡ Без кофеина: уже поздно для сна — только цитруллин/вода'],
-     [train,'🏋️ Тренировка: разминка 10 мин → работа 50–70 мин'],[train+90,'🍽 После: белок 30–40 г + углеводы, электролиты'],[bed-180,'🍽 Последний приём пищи'],
-     [bed-120,'🚿 Тёплый душ/сауна, снизь температуру в комнате до 18 °C'],[bed-60,'🌙 Приглушить свет, без экранов; магний 200–400 мг, глицин 3 г (по желанию)'],[bed,'😴 Отбой. Цель 7–9 часов сна']];
+    const ev=[[wake,'Свет 10–20 мин на улице/у окна, стакан воды 500 мл + щепотка соли'],[wake+90,'Кофеин (если нужно) — после 90 мин с момента подъёма'],
+     [train-150,'Основной приём: белок 30–40 г + углеводы + мало жиров'],[train-45,train-45<=cut?'Кофеин 3 мг/кг (по желанию) + цитруллин 6–8 г':'Без кофеина: уже поздно для сна — только цитруллин/вода'],
+     [train,'Тренировка: разминка 10 мин → работа 50–70 мин'],[train+90,'После: белок 30–40 г + углеводы, электролиты'],[bed-180,'Последний приём пищи'],
+     [bed-120,'Тёплый душ/сауна, снизь температуру в комнате до 18 °C'],[bed-60,'Приглушить свет, без экранов; магний 200–400 мг, глицин 3 г (по желанию)'],[bed,'Отбой. Цель 7–9 часов сна']];
     ev.sort((a,b)=>a[0]-b[0]);
     $('#protoout').innerHTML=`<table style="margin-top:8px">${ev.map(e=>`<tr><td style="width:56px"><b>${f(e[0])}</b></td><td>${e[1]}</td></tr>`).join('')}</table><div class="hint">Последняя доза кофеина — до ${f(cut)}.</div>`;hap('medium');
   };
@@ -246,12 +246,12 @@ function bindBio(){
 
 function toolsScreen(){
   return `<h1>Инструменты</h1>
-  <div class="card"><b>🏋️ Расчёт 1ПМ</b><div class="logrow"><input id="t_w" type="number" inputmode="decimal" placeholder="Вес, кг"><input id="t_r" type="number" inputmode="numeric" placeholder="Повторы"></div>
+  <div class="card"><b>Расчёт 1ПМ</b><div class="logrow"><input id="t_w" type="number" inputmode="decimal" placeholder="Вес, кг"><input id="t_r" type="number" inputmode="numeric" placeholder="Повторы"></div>
    <button class="btn" id="t_go" style="margin-top:8px">Рассчитать</button><div id="t_out"></div></div>
-  <div class="card"><b>🧮 Блины на штангу</b><div class="logrow"><input id="p_w" type="number" inputmode="decimal" placeholder="Нужный вес, кг"><input id="p_bar" type="number" inputmode="decimal" placeholder="Гриф" value="20"></div>
+  <div class="card"><b>Блины на штангу</b><div class="logrow"><input id="p_w" type="number" inputmode="decimal" placeholder="Нужный вес, кг"><input id="p_bar" type="number" inputmode="decimal" placeholder="Гриф" value="20"></div>
    <button class="btn" id="p_go" style="margin-top:8px">Показать</button><div id="p_out"></div></div>
-  <div class="card"><b>⏱ Таймер отдыха</b><div class="views" id="t_rest">${[60,90,120,180,240,300].map(s=>`<button data-s="${s}">${fmtRest(s)}</button>`).join('')}</div></div>
-  <div class="card"><b>📋 Таблица RPE / RIR</b><table><tr><th>RPE</th><th>RIR</th><th>Смысл</th></tr><tr><td>10</td><td>0</td><td>Отказ</td></tr><tr><td>9</td><td>1</td><td>Ещё 1 повтор</td></tr><tr><td>8</td><td>2</td><td>Рабочая зона базы</td></tr><tr><td>7</td><td>3</td><td>Лёгкий рабочий</td></tr><tr><td>6</td><td>4+</td><td>Разминка</td></tr></table></div>`;
+  <div class="card"><b>Таймер отдыха</b><div class="views" id="t_rest">${[60,90,120,180,240,300].map(s=>`<button data-s="${s}">${fmtRest(s)}</button>`).join('')}</div></div>
+  <div class="card"><b>Таблица RPE / RIR</b><table><tr><th>RPE</th><th>RIR</th><th>Смысл</th></tr><tr><td>10</td><td>0</td><td>Отказ</td></tr><tr><td>9</td><td>1</td><td>Ещё 1 повтор</td></tr><tr><td>8</td><td>2</td><td>Рабочая зона базы</td></tr><tr><td>7</td><td>3</td><td>Лёгкий рабочий</td></tr><tr><td>6</td><td>4+</td><td>Разминка</td></tr></table></div>`;
 }
 function bindTools(){
   $('#t_go').onclick=()=>{
@@ -306,12 +306,12 @@ function progScreen(){
   return `<h1>Прогресс</h1>
   ${reviewCard()}
   ${weeklyReport()}
-  <div class="card"><b>⚖️ Вес тела</b>
+  <div class="card"><b>Вес тела</b>
    <div class="logrow"><input id="bw_in" type="number" inputmode="decimal" step="0.1" placeholder="Вес сегодня, кг" value=""><button class="btn small" id="bw_save" style="width:auto">Записать</button></div>
    ${lineChart(bwPts,{unit:'кг'})}${lastBw?`<div class="hint">Последняя запись: ${lastBw} кг. Смотри тренд по неделе, а не отдельный день.</div>`:''}</div>
-  <div class="card"><b>💪 Сила по упражнению (расчётный 1ПМ)</b>
+  <div class="card"><b>Сила по упражнению (расчётный 1ПМ)</b>
    ${keys.length?`<select id="pg_ex" style="margin:8px 0">${keys.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${exName(k)}</option>`).join('')}</select>${lineChart(exPts,{unit:'кг'})}`:'<div class="hint" style="padding:10px 0">Заверши тренировку или запиши подход в карточке упражнения, и здесь появится график силы.</div>'}</div>
-  <div class="card"><b>📊 Недельный тоннаж</b><div class="hint">Сумма вес × повторы за неделю, последние 8 недель.</div>${barChart(vol,lab)}</div>
+  <div class="card"><b>Недельный тоннаж</b><div class="hint">Сумма вес × повторы за неделю, последние 8 недель.</div>${barChart(vol,lab)}</div>
   ${levelsCard()}
   ${achGrid()}
   <div class="hint">Данные хранятся на твоём устройстве. 1ПМ — расчёт по формуле Эпли, ориентир, а не тест.</div>`;
@@ -324,14 +324,14 @@ function bindProg(){
 
 const plural=(n,f)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?f[2]:m===1?f[0]:m>=2&&m<=4?f[1]:f[2]};
 function shareSummary(){
-  const s=S.summary,txt=`💪 ${s.name}: ${s.sets} ${plural(s.sets,['подход','подхода','подходов'])}, ${(s.tonnage/1000).toFixed(1)} т тоннажа за ${s.mins} мин. ${(s.prs||[]).length?'Новый рекорд: '+s.prs.map(p=>p.name+' '+p.w+' кг × '+p.r).join(', ')+'. ':''}${weeklyStreak().n>1?'Серия: '+weeklyStreak().n+' нед. ':''}Тренируюсь в FORMA.`;
+  const s=S.summary,txt=`${s.name}: ${s.sets} ${plural(s.sets,['подход','подхода','подходов'])}, ${(s.tonnage/1000).toFixed(1)} т тоннажа за ${s.mins} мин. ${(s.prs||[]).length?'Новый рекорд: '+s.prs.map(p=>p.name+' '+p.w+' кг × '+p.r).join(', ')+'. ':''}${weeklyStreak().n>1?'Серия: '+weeklyStreak().n+' нед. ':''}Тренируюсь в FORMA.`;
   const url='https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0].split('?')[0])+'&text='+encodeURIComponent(txt);
   try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);return}}catch(e){}
   window.open(url,'_blank');
 }
 
 /* ---------- Подбор программы ---------- */
-const GOALS=[['mass','💪 Набрать массу'],['strength','🏋️ Стать сильнее'],['cut','🔥 Похудеть и подтянуться']];
+const GOALS=[['mass','Набрать массу'],['strength','Стать сильнее'],['cut','Похудеть и подтянуться']];
 function recommend(goal,days,lvl){
   const strength=['a-str4','p-ul5','a-ul4','b-fb3','a-fb3'],mass=['a-ul4','a-fb3','a-ppl6','p-ul5','b-ul4','b-fb3'],cut=['b-fb3','a-fb3','a-ul4','b-ul4','p-fb2'];
   const pref={mass,strength,cut}[goal]||mass;
@@ -370,11 +370,11 @@ function warmupHtml(D){
   const e=D.ex[0],k=exKey(e.id),w=parseFloat(lastW(k));
   const r5=x=>Math.max(0,Math.round(x/2.5)*2.5);
   const rows=w>0?[[0.4,8],[0.6,5],[0.8,3]].map(([f,r])=>`<tr><td>${r5(w*f)} кг</td><td>× ${r}</td></tr>`).join(''):'<tr><td colspan="2" class="hint">Запиши первый подход, и я посчитаю разминку по твоему рабочему весу.</td></tr>';
-  return `<details class="card"><summary>🔥 Разминка перед «${exName(e.id)}»</summary><div class="hint" style="margin:6px 0">5–7 минут кардио и мобильность, затем подводящие подходы с отдыхом 60 сек:</div><table>${rows}</table></details>`;
+  return `<details class="card"><summary>Разминка перед «${exName(e.id)}»</summary><div class="hint" style="margin:6px 0">5–7 минут кардио и мобильность, затем подводящие подходы с отдыхом 60 сек:</div><table>${rows}</table></details>`;
 }
 
 function freeAddHtml(){
-  return `<div class="card"><b>➕ Добавить упражнение</b>
+  return `<div class="card"><b>Добавить упражнение</b>
    <select id="fx_sel" style="margin-top:8px"><option value="">— выбери из списка —</option>${Object.keys(EX).map(k=>`<option value="${k}">${EX[k].name}</option>`).join('')}</select>
    <input id="fx_name" placeholder="…или впиши своё название" style="margin-top:8px">
    <button class="btn" id="fx_add" style="margin-top:8px">Добавить</button></div>`;
@@ -414,8 +414,8 @@ function newAchievements(){
 }
 function achGrid(){
   const a=achievements(),n=a.filter(x=>x.ok).length;
-  return `<div class="row sb"><h2 style="margin:0">🏆 Достижения</h2><span class="tag">${n}/${a.length}</span></div>
-  <div class="ach">${a.map(x=>`<div class="a ${x.ok?'on':''}"><div class="i">${x.ico}</div><b>${x.t}</b><span>${x.d}</span></div>`).join('')}</div>`;
+  return `<div class="row sb"><h2 style="margin:0">Достижения</h2><span class="tag">${n}/${a.length}</span></div>
+  <div class="ach">${a.map(x=>`<div class="a ${x.ok?'on':''}"><div class="i">${ic(x.ok?'check':'strength',26)}</div><b>${x.t}</b><span>${x.d}</span></div>`).join('')}</div>`;
 }
 /* ---------- Итоги недели ---------- */
 function weeklyReport(){
@@ -425,7 +425,7 @@ function weeklyReport(){
     if(v>m)m=v})});
   const diff=ton[1]?Math.round((ton[0]-ton[1])/ton[1]*100):null;
   const verdict=sets[0]===0?'На этой неделе пока нет тренировок — самое время начать.':diff==null?'Отличное начало недели!':diff>=10?'Объём растёт — так держать.':diff<=-25?'Объём заметно ниже прошлой недели. Если это не разгрузка, стоит проверить сон и питание.':'Стабильная неделя — это тоже прогресс.';
-  return `<div class="card"><b>📅 Итоги недели</b>
+  return `<div class="card"><b>Итоги недели</b>
    <div class="stats" style="margin:8px 0"><div><b>${days[0].size}</b><span>тренировок</span></div><div><b>${(ton[0]/1000).toFixed(1)} т</b><span>тоннаж</span></div><div><b>${pr}</b><span>рекордов</span></div></div>
    <div class="hint">${diff==null?'':`К прошлой неделе: ${diff>=0?'▲':'▼'} ${Math.abs(diff)}% по тоннажу. `}${verdict}</div></div>`;
 }
@@ -435,9 +435,9 @@ function startScreen(){
   const o=S.ob||(S.ob={step:1});
   if(o.step===1)return `<div class="hero"><div class="q">Давай начнём</div><div class="tr">Два вопроса — и твоя тренировка готова</div></div>
    <h1>Какая у тебя цель?</h1>
-   ${[['mass','💪','Набрать мышцы'],['cut','🔥','Похудеть и подтянуться'],['strength','🏋️','Стать сильнее']].map(([v,i,t])=>`<button class="big" data-goal="${v}"><span>${i}</span>${t}</button>`).join('')}<div class="hint" style="text-align:center;margin-top:10px">Приложение не заменяет врача. При проблемах со здоровьем сначала посоветуйся с врачом.</div>`;
+   ${[['mass','','Набрать мышцы'],['cut','','Похудеть и подтянуться'],['strength','','Стать сильнее']].map(([v,i,t])=>`<button class="big" data-goal="${v}"><span>${i}</span>${t}</button>`).join('')}<div class="hint" style="text-align:center;margin-top:10px">Приложение не заменяет врача. При проблемах со здоровьем сначала посоветуйся с врачом.</div>`;
   return `<button class="back" id="obback">‹ Назад</button><h1>Какой у тебя опыт?</h1>
-   ${[['beginner','🌱','Только начинаю','Не тренировался или давно не ходил'],['advanced','🔥','Тренируюсь больше года','Знаю базовые упражнения'],['pro','🏆','Опытный атлет','Серьёзные веса, свой режим']].map(([v,i,t,d])=>`<button class="big" data-lvl="${v}"><span>${i}</span><div>${t}<small>${d}</small></div></button>`).join('')}`;
+   ${[['beginner','','Только начинаю','Не тренировался или давно не ходил'],['advanced','','Тренируюсь больше года','Знаю базовые упражнения'],['pro','','Опытный атлет','Серьёзные веса, свой режим']].map(([v,i,t,d])=>`<button class="big" data-lvl="${v}"><span>${i}</span><div>${t}<small>${d}</small></div></button>`).join('')}`;
 }
 function bindStart(){
   const o=S.ob||(S.ob={step:1});
@@ -452,11 +452,11 @@ function bindStart(){
 }
 /* ---------- Меню «Ещё» ---------- */
 function moreScreen(){
-  const items=[['fit','🌍','Моя форма','Кардио, тесты, минимум для здоровья'],['tech','🎬','Техника упражнений','3D-показ каждого упражнения'],['food','🥗','Питание','Сколько есть и что'],['sup','💊','Спортпит','Что работает, а что нет'],['bio','🧬','Восстановление и сон','Режим дня, готовность'],['mech','🧠','Как растут мышцы','Простыми словами и подробно'],['tools','🧰','Инструменты','Калькуляторы, таймер'],['health','❤️','Здоровье','Анализы и безопасность'],['change','🔁','Сменить цель или опыт','Подобрать курс заново'],['about','ℹ️','О приложении','Версия, данные, условия']];
-  return `<h1>Ещё</h1>${items.map(([id,i,t,d])=>`<div class="card click row" data-go="${id}" style="gap:14px"><div style="font-size:28px">${i}</div><div><b>${t}</b><div class="hint">${d}</div></div></div>`).join('')}
-   <div class="card click row" id="chalsend" style="gap:14px"><div style="font-size:28px">⚔️</div><div><b>Бросить вызов другу</b><div class="hint">Сравни свою неделю с его</div></div></div>
-   <div class="card click row" id="invite" style="gap:14px"><div style="font-size:28px">🤝</div><div><b>Пригласить друга</b><div class="hint">Вместе тренироваться веселее</div></div></div>
-   <div class="card click row" id="freeopen" style="gap:14px"><div style="font-size:28px">✍️</div><div><b>Свободная тренировка</b><div class="hint">Записать подходы самому</div></div></div>`;
+  const items=[['fit','','Моя форма','Кардио, тесты, минимум для здоровья'],['tech','','Техника упражнений','3D-показ каждого упражнения'],['food','','Питание','Сколько есть и что'],['sup','','Спортпит','Что работает, а что нет'],['bio','','Восстановление и сон','Режим дня, готовность'],['mech','','Как растут мышцы','Простыми словами и подробно'],['tools','','Инструменты','Калькуляторы, таймер'],['health','','Здоровье','Анализы и безопасность'],['change','','Сменить цель или опыт','Подобрать курс заново'],['about','ℹ️','О приложении','Версия, данные, условия']];
+  return `<h1>Ещё</h1>${items.map(([id,i,t,d])=>`<div class="card click row sb" data-go="${id}"><div><b>${t}</b><div class="hint">${d}</div></div><span class="chev" aria-hidden="true">›</span></div>`).join('')}
+   <div class="card click row sb" id="chalsend"><div><b>Бросить вызов другу</b><div class="hint">Сравни свою неделю с его</div></div><span class="chev" aria-hidden="true">›</span></div>
+   <div class="card click row sb" id="invite"><div><b>Пригласить друга</b><div class="hint">Вместе тренироваться веселее</div></div><span class="chev" aria-hidden="true">›</span></div>
+   <div class="card click row sb" id="freeopen"><div><b>Свободная тренировка</b><div class="hint">Записать подходы самому</div></div><span class="chev" aria-hidden="true">›</span></div>`;
 }
 function bindMore(){
   document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{hap();const id=c.dataset.go;
@@ -484,11 +484,11 @@ function aboutScreen(){
   <div class="card"><b>Документы</b><div class="hint" style="margin:4px 0 8px"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">Политика конфиденциальности</a></div></div>
   <div class="card"><b>Твои данные</b>
    <div class="hint" style="margin:4px 0 8px">Скопируй резервную копию или полностью удали данные.</div>
-   <button class="btn ghost" id="exp">📋 Скопировать данные</button>
+   <button class="btn ghost" id="exp">Скопировать данные</button>
    <button class="btn ghost" id="csvlog" style="margin-top:8px">⬇️ Журнал подходов (CSV)</button>
    <button class="btn ghost" id="csvcar" style="margin-top:8px">⬇️ Кардио (CSV)</button>
    <details style="margin-top:10px"><summary>⬆️ Импорт данных</summary><div class="hint" style="margin:6px 0">Вставь резервную копию (JSON) или кардио из часов в формате CSV: date,minutes,intensity (mod или hard). Прямой связи с Apple Health и Garmin нет: выгрузи данные из их приложения в CSV.</div><textarea id="imptxt" rows="4" style="width:100%" aria-label="Данные для импорта"></textarea><input type="file" id="impfile" accept=".json,.csv,.txt" aria-label="Файл для импорта" style="margin-top:6px"><button class="btn" id="impgo" style="margin-top:8px">Импортировать</button></details>
-   <button class="btn ghost" id="wipe" style="margin-top:8px;border-color:var(--bad);color:var(--bad)">🗑 Удалить все данные</button></div>`;
+   <button class="btn ghost" id="wipe" style="margin-top:8px;border-color:var(--bad);color:var(--bad)">Удалить все данные</button></div>`;
 }
 function bindAbout(){
   document.querySelectorAll('#langseg button').forEach(b=>b.onclick=()=>{hap();setLang(b.dataset.l)});
@@ -498,7 +498,7 @@ function bindAbout(){
     try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){
       const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Скопировано')}catch(_){toast('Не удалось скопировать')}t.remove()}};
   const dl=(id,name,fn)=>{const b=$(id);if(b)b.onclick=async()=>{const t=fn();if(!downloadText(name,t)){try{await navigator.clipboard.writeText(t);toast('Скопировано')}catch(e){toast('Не удалось скачать')}}else toast('Файл сохранён')}};
-  dl('#csvlog','lightweight-log.csv',logCsv);dl('#csvcar','lightweight-cardio.csv',cardioCsv);
+  dl('#csvlog','forma-log.csv',logCsv);dl('#csvcar','forma-cardio.csv',cardioCsv);
   const ifl=$('#impfile');if(ifl)ifl.onchange=()=>{const f=ifl.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#imptxt').value=String(r.result)};r.readAsText(f)};
   const ig=$('#impgo');if(ig)ig.onclick=()=>{const res=importText($('#imptxt').value);toast(res.msg);if(res.ok){hap('medium');setTimeout(()=>render(),300)}};
   const w=$('#wipe');if(w)w.onclick=()=>{

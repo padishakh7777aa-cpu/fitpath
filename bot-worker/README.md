@@ -1,4 +1,4 @@
-# Бот LIGHTWEIGHT на Cloudflare Workers
+# Бот FORMA на Cloudflare Workers
 
 Бесплатный бот **без сервера**: Cloudflare запускает его сам. Хватает на ~3000 пользователей с напоминаниями (лимиты бесплатного тарифа D1).
 Команды те же, что у Python-бота (`../bot`): `/start /workout /motivation /remind 18:30 /tz Europe/Moscow /weekly on|off /stop /help`.

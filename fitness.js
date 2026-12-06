@@ -74,16 +74,16 @@ function fitScreen(){
   <div class="card"><b>Минимум для здоровья на этой неделе</b>${minBars()}<div class="hint" style="margin-top:6px">По рекомендациям ВОЗ. Интенсивные минуты идут за двойные.</div></div>
   ${timer}
   <h2>Кардио</h2>
-  ${cw?'':Object.entries(FPRESETS).map(([id,p])=>`<div class="card click row" data-cw="${id}" style="gap:14px"><div style="font-size:28px">${p.ico}</div><div><b>${p.n}</b><div class="hint">${p.d}</div></div></div>`).join('')}
+  ${cw?'':Object.entries(FPRESETS).map(([id,p])=>`<div class="card click row" data-cw="${id}" style="gap:14px"><span class="plic">${ic('cardio')}</span><div><b>${p.n}</b><div class="hint">${p.d}</div></div></div>`).join('')}
   <div class="card"><b>Записать вручную</b><div class="hint">Уже позанимался? Добавь одним нажатием.</div>
    <div class="seg" id="cm" style="margin-top:8px">${[[15,'mod'],[30,'mod'],[45,'mod'],[15,'hard'],[30,'hard']].map(([m,k])=>`<button data-m="${m}" data-k="${k}">${m} мин ${k==='hard'?'тяжело':'умеренно'}</button>`).join('')}</div></div>
   <h2>Тесты формы</h2>
   <p class="hint">Повторяй раз в 4 недели. Нормативов по возрасту здесь нет, так что сравнивай себя с собой.</p>
-  ${FTESTS.map(t=>`<div class="card" data-t="${t.id}"><div class="row sb"><b>${t.ico} ${t.t}</b></div><div class="hint">${t.how}</div><div class="hint" style="margin:6px 0" id="ts_${t.id}">${ftSummary(t.id)}</div>
+  ${FTESTS.map(t=>`<div class="card" data-t="${t.id}"><div class="row sb"><b>${t.t}</b></div><div class="hint">${t.how}</div><div class="hint" style="margin:6px 0" id="ts_${t.id}">${ftSummary(t.id)}</div>
    ${t.type==='count'?`<div class="row" style="gap:8px"><button class="btn ghost small" data-st="${t.id}" data-d="-1" aria-label="Минус один">−1</button><b id="tv_${t.id}" style="min-width:36px;text-align:center">${(ftLog(t.id).slice(-1)[0]||{v:10}).v}</b><button class="btn ghost small" data-st="${t.id}" data-d="1" aria-label="Плюс один">+1</button><button class="btn ghost small" data-st="${t.id}" data-d="5" aria-label="Плюс пять">+5</button><button class="btn small" data-save="${t.id}">Записать</button></div>`
-    :`<div class="row" style="gap:8px"><b id="tv_${t.id}" style="min-width:56px">0 с</b><button class="btn small" data-sw="${t.id}">▶ Старт</button></div>`}</div>`).join('')}
+    :`<div class="row" style="gap:8px"><b id="tv_${t.id}" style="min-width:56px">0 с</b><button class="btn small" data-sw="${t.id}">Старт</button></div>`}</div>`).join('')}
   <h2>Что и как тренируется</h2>
-  ${FIT.map(m=>`<details class="card"><summary>${m.ico} ${m.t} ${gradeTag(m.grade)}<span class="sub">${m.use[0]}</span></summary>
+  ${FIT.map(m=>`<details class="card"><summary>${m.t} ${gradeTag(m.grade)}<span class="sub">${m.use[0]}</span></summary>
    <b>Что показывают исследования</b><ul>${m.find.map(t=>`<li>${t}</li>`).join('')}</ul><b>Как использовать</b><ul>${m.use.map(t=>`<li>${t}</li>`).join('')}</ul>
    <b>Ограничения</b><ul class="hint">${m.limits.map(t=>`<li>${t}</li>`).join('')}</ul><b>Источники</b>${srcList(m.src)}</details>`).join('')}
   <div class="hint">Если при нагрузке появляется боль в груди, головокружение или одышка, остановись и обратись к врачу.</div>`;
@@ -111,7 +111,7 @@ function bindFit(){
         if(cw.i>=p.seg.length){clearInterval(S._tick);S._tick=null;finish();return}
         cw.end+=p.seg[cw.i].sec*1000;left=Math.ceil((cw.end-Date.now())/1000);beep(cw.i%2?1040:660,.25);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}hap('medium')}
       const sg=p.seg[cw.i],nx=p.seg[cw.i+1];
-      $('#cwname').textContent=sg.n+(sg.kind==='hard'?' 🔥':'');$('#cwtime').textContent=fmt(left);$('#cwnext').textContent=nx?'Дальше: '+nx.n:'Последний этап';
+      $('#cwname').textContent=sg.n;$('#cwtime').textContent=fmt(left);$('#cwnext').textContent=nx?'Дальше: '+nx.n:'Последний этап';
     };
     $('#cwstop').onclick=()=>{clearInterval(S._tick);S._tick=null;const sg=p.seg[cw.i];if(sg.kind!=='light'){cw.acc[sg.kind]+=Math.max(0,sg.sec-Math.max(0,Math.ceil((cw.end-Date.now())/1000)))}finish()};
     S._tick=setInterval(tick,250);tick();

@@ -31,13 +31,13 @@ test("/start показывает кнопку приложения", async () =
   const { calls, tg } = mk();
   await handleUpdate(upd("/start"), env, tg, new MemStore());
   assert.equal(calls[0].reply_markup.inline_keyboard[0][0].web_app.url, env.WEBAPP_URL);
-  assert.match(calls[0].text, /LIGHTWEIGHT/);
+  assert.match(calls[0].text, /FORMA/);
 });
 
 test("/start@имя_бота тоже работает", async () => {
   const { calls, tg } = mk();
   await handleUpdate(upd("/start@my_bot"), env, tg, new MemStore());
-  assert.match(calls[0].text, /LIGHTWEIGHT/);
+  assert.match(calls[0].text, /FORMA/);
 });
 
 test("/remind сохраняет время, неверный формат отклоняется", async () => {

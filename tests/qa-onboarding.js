@@ -74,11 +74,13 @@ const BASE=process.env.BASE||'http://localhost:8123';
     S.plan=buildPlan({name:'Тест',goal:'fat',exp:'none',sex:'f',age:25,h:165,w:65,place:'gym',days:[1,3,5],mins:45,limits:[],cardio:'walk',sleep:'mid',job:'sit',barrier:'time'});S.level='beginner';S.cq=null;S.tab='plan';S.screen=null;S.done={};store.set('cardio',[]);
     const o={};
     for(const d of [1,2,3,4,5,6,7]){weekdayNow=()=>d;S.g=null;render();o[d]=[!!document.querySelector('#gstartnow'),!!document.querySelector('[data-cardio]'),/восстановлен/i.test(document.body.innerText)]}
-    weekdayNow=()=>2;render();o.catch=/наверстать/i.test(document.body.innerText);
-    weekdayNow=()=>4;S.done={};render();o.catch2=/наверстать/i.test(document.body.innerText);
+    S.done={[localISO(new Date(Date.now()-30*864e5))]:'A'};weekdayNow=()=>2;render();o.catch=/наверстать/i.test(document.body.innerText);
+    weekdayNow=()=>4;render();o.catch2=/наверстать/i.test(document.body.innerText);
     return o});
   ok('пн/ср/пт: кнопка силовой',w[1][0]&&w[3][0]&&w[5][0]);ok('вт/сб: кардио (лёгкая ходьба в дни отдыха)',(w[2][1]||w[4][1]||w[6][1]||w[7][1]));
-  ok('пропущенная тренировка предлагается к наверстыванию',w.catch2===true,JSON.stringify([w.catch,w.catch2]));
+  ok('пропущенная тренировка предлагается к наверстыванию',w.catch===true&&w.catch2===true,JSON.stringify([w.catch,w.catch2]));
+  const fw=await pg.evaluate(()=>{S.done={};weekdayNow=()=>4;render();return /первая тренировка сейчас/i.test(document.body.innerText)});
+  ok('в первый запуск в день отдыха предлагается начать сразу',fw);
   console.log('\nИтого:',pass,'успешно,',fail,'ошибок; ошибок страницы:',errs.length);errs.slice(0,5).forEach(x=>console.log(' -',x));
   await b.close();process.exit(fail||errs.length?1:0);
 })();

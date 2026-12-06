@@ -3,8 +3,8 @@
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 
-GOLD = (245, 179, 1); BLACK = (9, 9, 11); WHITE = (244, 241, 232); GREY = (154, 150, 138)
-FB = "/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf"
+GOLD = (126, 224, 195); BLACK = (11, 13, 16); WHITE = (238, 241, 244); GREY = (141, 150, 163)
+FB = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 FR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 font = lambda p, s: ImageFont.truetype(p, s)
 
@@ -12,8 +12,8 @@ def grad_bg(w, h):
     img = Image.new("RGB", (w, h), BLACK)
     glow = Image.new("RGB", (w, h), BLACK)
     d = ImageDraw.Draw(glow)
-    d.ellipse([int(w * .45), -int(h * .5), int(w * 1.3), int(h * .9)], fill=(70, 50, 4))
-    d.ellipse([-int(w * .3), int(h * .5), int(w * .45), int(h * 1.4)], fill=(48, 10, 20))
+    d.ellipse([int(w * .45), -int(h * .5), int(w * 1.3), int(h * .9)], fill=(20, 52, 44))
+    d.ellipse([-int(w * .3), int(h * .5), int(w * .45), int(h * 1.4)], fill=(16, 22, 30))
     glow = glow.filter(ImageFilter.GaussianBlur(max(w, h) // 6))
     return Image.blend(img, glow, .95)
 
@@ -26,7 +26,7 @@ def phone(shot, width):
     W, H = width + pad * 2, h + pad * 2
     frame = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(frame)
-    d.rounded_rectangle([0, 0, W - 1, H - 1], r + pad, fill=(28, 28, 34, 255), outline=(90, 80, 40, 255), width=2)
+    d.rounded_rectangle([0, 0, W - 1, H - 1], r + pad, fill=(28, 28, 34, 255), outline=(60, 96, 86, 255), width=2)
     mask = Image.new("L", (width, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, width - 1, h - 1], r, fill=255)
     frame.paste(s, (pad, pad), mask)
@@ -57,7 +57,7 @@ def avatar():
     im = grad_bg(S, S); d = ImageDraw.Draw(im)
     d.ellipse([20, 20, S - 20, S - 20], outline=GOLD, width=6)
     dumbbell(d, S / 2, S / 2 - 20, 300, GOLD)
-    f = font(FB, 58); t = "LIGHTWEIGHT"
+    f = font(FB, 74); t = "FORMA"
     w = d.textlength(t, font=f); d.text(((S - w) / 2, S - 150), t, font=f, fill=WHITE)
     im.save("publish/bot_avatar_512.png")
 
@@ -65,12 +65,11 @@ def banner(shots):
     W, H = 640, 360
     im = grad_bg(W, H).convert("RGBA"); d = ImageDraw.Draw(im)
     f = font(FB, 44)
-    d.text((34, 56), "LIGHT", font=f, fill=WHITE)
-    d.text((34 + d.textlength("LIGHT", font=f), 56), "WEIGHT", font=f, fill=GOLD)
-    d.text((36, 128), "Тренировка с гидом", font=font(FB, 23), fill=WHITE)
-    d.text((36, 160), "3D-техника · питание · прогресс", font=font(FR, 16), fill=GREY)
-    button(d, 36, 212, "Начать тренировку", font(FB, 19))
-    d.text((36, 300), "YEAH BUDDY!", font=font(FB, 22), fill=GOLD)
+    d.text((34, 56), "FORMA", font=f, fill=WHITE)
+    d.text((36, 128), "Личный план тренировок", font=font(FB, 23), fill=WHITE)
+    d.text((36, 160), "Силовые · кардио · питание", font=font(FR, 16), fill=GREY)
+    button(d, 36, 212, "Получить план", font(FB, 19))
+    d.text((36, 300), "Основано на исследованиях", font=font(FR, 16), fill=GOLD)
     p1 = phone(shots[1], 128); p2 = phone(shots[0], 128)
     shadow_paste(im, p2, (396, 78), 10); shadow_paste(im, p1, (488, 44), 10)
     im.convert("RGB").save("publish/app_banner_640x360.png")
@@ -79,11 +78,10 @@ def og(shots):
     W, H = 1200, 630
     im = grad_bg(W, H).convert("RGBA"); d = ImageDraw.Draw(im)
     f = font(FB, 92)
-    d.text((70, 120), "LIGHT", font=f, fill=WHITE)
-    d.text((70 + d.textlength("LIGHT", font=f), 120), "WEIGHT", font=f, fill=GOLD)
-    d.text((74, 262), "Тренировка с гидом в Telegram", font=font(FB, 38), fill=WHITE)
-    d.text((74, 328), "Подскажу вес и отдых. 3D-техника упражнений,", font=font(FR, 28), fill=GREY)
-    d.text((74, 368), "питание под цель, прогресс и достижения.", font=font(FR, 28), fill=GREY)
+    d.text((70, 120), "FORMA", font=f, fill=WHITE)
+    d.text((74, 262), "Личный план тренировок в Telegram", font=font(FB, 38), fill=WHITE)
+    d.text((74, 328), "Силовые, кардио и питание под твои дни, время", font=font(FR, 28), fill=GREY)
+    d.text((74, 368), "и ограничения. Каждый совет с источником.", font=font(FR, 28), fill=GREY)
     button(d, 74, 460, "Открыть в Telegram", font(FB, 32), 34, 18)
     shadow_paste(im, phone(shots[0], 188), (830, 80), 14)
     shadow_paste(im, phone(shots[1], 198), (985, 40), 14)

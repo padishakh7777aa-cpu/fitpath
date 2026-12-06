@@ -120,11 +120,90 @@ const PAT=[
  [/^Курс «(.+)»$/,(m,n)=>`Course "${tr(n)}"`],
  [/^В следующий раз$/,()=>'Next time'],[/^(.+) → \+([\d,]+) кг$/,(m,e,k)=>`${tr(e)} → +${k.replace(',','.')} kg`]
 ];
+
+Object.assign(EN,{
+'Личный план тренировок, который учитывает твою жизнь':'A personal training plan that fits your life',
+'Что внутри':'What\'s inside','Тренировки под твои дни и время':'Workouts for your days and time','Кардио, которое подходит именно тебе':'Cardio that suits you','Калории и белок под цель':'Calories and protein for your goal','Подсказки веса и 3D-техника':'Weight suggestions and 3D technique',
+'Приложение не заменяет врача. Данные остаются у тебя.':'The app does not replace a doctor. Your data stays with you.',
+'Как к тебе обращаться?':'What should I call you?','Так я буду называть тебя в приложении.':'This is how I will address you in the app.','Просто «Друг»':'Just "Friend"','Друг':'Friend',
+'Чего ты хочешь добиться?':'What do you want to achieve?','Выбери главное. Это определит нагрузку и питание.':'Pick the main one. It sets your training load and nutrition.',
+'Похудеть':'Lose weight','Меньше жира, больше энергии':'Less fat, more energy','Подтянуть тело':'Tone up','Рельеф без лишнего объёма':'Definition without extra bulk','Стать крупнее и сильнее':'Get bigger and stronger','Рост силы в базовых движениях':'Strength gains in the basic lifts','Чувствовать себя лучше':'Feel better','Энергия, спина, сердце':'Energy, back, heart',
+'Какой у тебя опыт тренировок?':'What is your training experience?','Честный ответ даст более точный план.':'An honest answer gives a more accurate plan.','Никогда не тренировался':'Never trained','Был перерыв':'Had a break','Занимался раньше, но давно':'Trained before, but long ago','Тренируюсь регулярно':'I train regularly','Последние месяцы без больших пауз':'No long breaks in recent months',
+'Твой пол':'Your sex','Нужен только для расчёта калорий.':'Only used to calculate calories.','Мужской':'Male','Женский':'Female',
+'Сколько тебе лет?':'How old are you?','Приложение для взрослых, от 18 лет.':'The app is for adults, 18 and older.','лет':'years',
+'Рост и вес':'Height and weight','Для расчёта нормы калорий и белка. Данные остаются у тебя.':'To calculate your calories and protein. Your data stays with you.','Рост, см':'Height, cm',
+'Где ты будешь тренироваться?':'Where will you train?','От этого зависят упражнения.':'Exercises depend on this.','В зале':'At the gym','Есть штанга, тренажёры, гантели':'Barbell, machines, dumbbells available','Только вес тела, пол и стул':'Bodyweight only: a floor and a chair',
+'В какие дни тебе удобно?':'Which days work for you?','Выбери от 2 до 6 дней. Новичку для старта хватает трёх.':'Pick 2 to 6 days. Three is enough for a beginner.',
+'Сколько времени на одну тренировку?':'How long can one workout take?','Подстрою число упражнений под это время.':'I will fit the number of exercises to this time.','20 минут':'20 minutes','Коротко и по делу':'Short and to the point','30 минут':'30 minutes','45 минут':'45 minutes','Золотая середина':'The sweet spot','60 минут':'60 minutes',
+'Есть ли ограничения?':'Any limitations?','Можно выбрать несколько. Это нужно, чтобы подобрать безопасные варианты.':'You can pick several. This helps choose safe options.','Спина':'Back','Колени':'Knees','Плечи':'Shoulders','Сердце или давление':'Heart or blood pressure','Нет ограничений':'No limitations',
+'Какое кардио тебе ближе?':'Which cardio suits you?','Кардио есть в каждом плане: оно укрепляет сердце. Выбери то, что не придётся терпеть.':'Every plan includes cardio: it strengthens the heart. Pick what you will not dread.','Быстрая ходьба':'Brisk walking','Лёгкий бег':'Easy running','Велосипед':'Cycling','Не люблю кардио':'I dislike cardio','Начнём с самого мягкого':'We will start with the gentlest',
+'Твой режим дня':'Your daily routine','Сон и работа влияют на восстановление.':'Sleep and work affect recovery.','Сон':'Sleep','меньше 6 ч':'under 6 h','6–7 ч':'6–7 h','7 ч и больше':'7 h or more','Работа':'Work','Сижу весь день':'Sitting all day','Смешанная':'Mixed','На ногах':'On my feet',
+'Что мешало раньше?':'What got in the way before?','Учту это в плане.':'I will account for it in the plan.','Не хватало времени':'Not enough time','Пропадала мотивация':'Lost motivation','Не знал, как правильно':'Did not know how','Боялся травм':'Afraid of injuries','Ничего, всё получалось':'Nothing, it went fine',
+'Хороший выбор. Ставка на силовые, ходьбу и умеренный дефицит: так уходит жир, а мышцы остаются.':'Good choice. Strength work, walking and a moderate deficit: fat goes, muscle stays.',
+'Подтянутое тело — это мышцы плюс умеренный жир. Строим силу и добавляем кардио.':'A toned body is muscle plus moderate fat. We build strength and add cardio.','Мышцы растут от регулярности, белка и сна. Это мы и заложим.':'Muscle grows from consistency, protein and sleep. We will build that in.',
+'Сила растёт от тяжёлых подходов и достаточного отдыха между ними.':'Strength grows from heavy sets and enough rest between them.','Силовые, кардио и сон вместе — самая надёжная основа для самочувствия.':'Strength, cardio and sleep together are the most reliable basis for feeling well.',
+'Новичку для старта хватает трёх тренировок в неделю: техника и привычка важнее объёма.':'A beginner needs just three workouts a week: technique and habit matter more than volume.','Вернёмся мягко: первые недели веса будут чуть ниже обычных.':'We will ease back in: weights will be a bit lower for the first weeks.','Тогда будем двигаться по записям: вес растёт, когда ты закрываешь все повторы с запасом.':'Then we will follow your logs: weight goes up when you finish all reps with some in reserve.',
+'Дома тоже можно расти: нагрузка наращивается сложностью упражнений.':'You can grow at home too: load increases through harder exercise variations.','Зал даёт больше вариантов, подберу по твоему времени.':'The gym offers more options; I will fit them to your time.',
+'Сделаю тренировки короче и уберу лишнее.':'I will make workouts shorter and cut the extras.','Добавлю недельные цели и серию, которая прощает один пропуск.':'I will add weekly goals and a streak that forgives one miss.','Всё покажу по шагам с 3D-анимацией и подскажу вес.':'I will show everything step by step in 3D and suggest the weight.','Выберу щадящие варианты и покажу, на что смотреть.':'I will choose gentle options and show what to watch for.','Отлично, тогда без лишних поблажек.':'Great, then no extra leniency.',
+'Дальше':'Next','Собираю твой план':'Building your plan','Проверяю ограничения и время':'Checking limitations and time','Добавляю кардио':'Adding cardio','Считаю калории и белок':'Calculating calories and protein',
+'Твой план готов':'Your plan is ready','12 недель. Каждые 4 недели пересматриваем по твоим записям.':'12 weeks. We review it every 4 weeks based on your logs.','Меню на неделю и список покупок уже готовы':'Your weekly menu and shopping list are ready','Почему именно так':'Why it is built this way','Открыть мой план':'Open my plan',
+'План не заменяет врача. Если при нагрузке появятся боль в груди, головокружение или одышка, остановись.':'The plan does not replace a doctor. If chest pain, dizziness or shortness of breath appears, stop.',
+'Выбери минимум 2 дня':'Pick at least 2 days','Максимум 6 дней: нужен день отдыха':'At most 6 days: you need a rest day','Выбери вариант в каждой строке':'Pick an option in each row',
+'Сегодня · силовая':'Today · strength','Сегодня · кардио':'Today · cardio','Сегодня · лёгкая ходьба':'Today · easy walk','Сегодня · отдых':'Today · rest','День восстановления':'Recovery day','Сегодня всё':'All done today','Кардио сделано':'Cardio done','Начать кардио':'Start cardio','Прогулка 20 минут':'20-minute walk','Начать тренировку':'Start workout','Продолжить тренировку':'Continue workout','Ты в процессе':'In progress',
+'Покажу, что делать, и подскажу вес. Считать ничего не нужно.':'I will show what to do and suggest the weight. Nothing to calculate.','Мышцы растут между тренировками. Лёгкая прогулка поможет, но не обязательна.':'Muscle grows between workouts. An easy walk helps, but is optional.','Ты спишь меньше 6 часов: сон сейчас даст больше, чем ещё одна тренировка.':'You sleep under 6 hours: sleep will give you more right now than another workout.',
+'Эта неделя':'This week','Весь план':'Full plan','Пересобрать план':'Rebuild plan','Можно начать уже сегодня':'You can start today','Первая тренировка сейчас':'First workout now','Пропущено на этой неделе':'Missed this week','Наверстать сегодня':'Catch up today','Отпуск или болезнь':'Vacation or illness',
+'Силовые дни':'Strength days','Активность, минут':'Activity, minutes','Квест недели':'Weekly quest','Минимум для здоровья':'Health minimum','Минимум для здоровья на этой неделе':'Health minimum this week','Разбор недели':'Weekly review',
+'FORMA — информационное приложение, не заменяет врача и тренера.':'FORMA is an informational app and does not replace a doctor or a trainer.',
+'Регулярность':'Consistency','Сделанная тренировка лучше идеальной, но пропущенной.':'A workout done beats a perfect one skipped.','Запас повторов':'Reps in reserve','Останавливаться за 1–3 повтора до отказа почти так же эффективно, как идти до конца.':'Stopping 1–3 reps short of failure works almost as well as going all the way.','Маленький шаг':'A small step','20 минут сегодня важнее двух часов когда-нибудь.':'20 minutes today beats two hours someday.','Мышцы растут на восстановлении: сон тоже часть программы.':'Muscle grows during recovery: sleep is part of the program.','Без героизма':'No heroics','Хорошая неделя не требует ни одной идеальной тренировки.':'A good week does not need a single perfect workout.',
+'Пробный период закончился':'Trial ended','Начать с бесплатной недели':'Start with a free week','Оформить':'Subscribe','В месяц':'Per month','В год':'Per year','Выгоднее, чем помесячно':'Better value than monthly','Всё, что нужно, чтобы план подстраивался под тебя.':'Everything your plan needs to adapt to you.'
+});
+Object.assign(FOCUS_EN,{'Ноги и ягодицы':'Legs and glutes','Тяга и ягодицы':'Pull and glutes','Ноги и жим с опорой':'Legs and supported press','Тяга и плечи':'Pull and shoulders'});
+PAT.push(
+ [/^Отвечу на (\d+) коротких вопросов, и ты получишь план с силовыми, кардио и питанием\. План основан на исследованиях, а не на модных схемах\.$/,(m,n)=>`${n} short questions and you get a plan with strength, cardio and nutrition. It is built on research, not on fads.`],
+ [/^Начать · (\d+) минуты$/,(m,n)=>`Start · ${n} min`],[/^(\d+) из (\d+)$/,(m,a,b)=>`${a} of ${b}`],
+ [/^Подбираю программу под (\d+) \S+ в неделю$/,(m,n)=>`Picking a program for ${n} days a week`],
+ [/^Выбрано (\d+) \S+\.(.*)$/,(m,n,rest)=>`${n} selected.${rest.includes('Хватит')?' Enough to keep fit.':rest.includes('Отличный')?' A great start.':rest.includes('Много')?' A lot: some days will be cardio and rest.':''}`],
+ [/^(\d+) (силов\S+ тренировк\S*)$/,(m,n)=>`${n} strength ${n==1?'workout':'workouts'}`],[/^(\d+) кардио в неделю$/,(m,n)=>`${n} cardio per week`],
+ [/^(\d+) ккал и (\d+) г белка в день$/,(m,a,b)=>`${a} kcal and ${b} g protein a day`],
+ [/^Быстрая ходьба, (\d+) минут\. Цель недели: (\d+) минут активности$/,(m,a,b)=>`Brisk walk, ${a} minutes. Weekly goal: ${b} minutes of activity`],
+ [/^(.+), (\d+) мин\. Цель недели: (\d+) минут активности$/,(m,l,a,b)=>`${tr(l)}, ${a} min. Weekly goal: ${b} minutes of activity`],
+ [/^Всё тело 3×, до (\d+) мин$/,(m,n)=>`Full body 3×, up to ${n} min`],[/^(.+), до (\d+) мин$/,(m,p,n)=>`${tr(p)}, up to ${n} min`],
+ [/^Серия: (\d+) \S+ подряд\.( Один пропуск прощён\.)?$/,(m,n,f)=>`Streak: ${n} ${n==1?'week':'weeks'} in a row.`+(f?' One miss forgiven.':'')],
+ [/^(\d+) (неделя|недели|недель)$/,(m,n)=>`${n} ${n==1?'week':'weeks'}`],
+ [/^(.+) · (\d+) упражн\S+ · около (\d+) минут$/,(m,f,a,b)=>`${FOCUS_EN[f]||tr(f)} · ${a} exercises · about ${b} min`],
+ [/^Пробный период: осталось (\d+) \S+$/,(m,n)=>`Trial: ${n} ${n==1?'day':'days'} left`],
+ [/^Шаг (\d+) из (\d+)$/,(m,a,b)=>`Step ${a} of ${b}`]
+);
+
+Object.assign(EN,{
+'Новичку достаточно трёх тренировок на всё тело: объём около 6–9 подходов на группу.':'Three full-body workouts are enough for a beginner: about 6–9 sets per muscle group.',
+'Дома без инвентаря: упражнения с весом тела, нагрузка растёт сложностью.':'At home without equipment: bodyweight exercises, load grows through difficulty.',
+'Из-за спины: без становой и тяги в наклоне, с опорой. Упражнения при боли в пояснице, вероятно, помогают (Cochrane 2021).':'Because of your back: no deadlifts or bent-over rows, with support. Exercise probably helps low back pain (Cochrane 2021).',
+'После 40: умеренные веса, несколько подходов, баланс.':'After 40: moderate weights, several sets, balance.','После перерыва: 4 недели мягкого входа, затем обычный план.':'After a break: 4 weeks of gentle re-entry, then the regular plan.',
+'5 дней: верх/низ и день под слабое место.':'5 days: upper/lower and a day for a weak point.','4 дня: верх/низ, каждая группа 2 раза в неделю.':'4 days: upper/lower, each muscle group twice a week.','3 дня: всё тело, каждая группа 3 раза в неделю.':'3 days: full body, each muscle group three times a week.','2 дня: поддерживаем форму и растём понемногу.':'2 days: we keep fit and grow slowly.',
+'Тренировки сокращены под твоё время: убраны дополнительные упражнения, основные остались.':'Workouts are shortened to your time: extras removed, main exercises kept.',
+'Для похудения: умеренный дефицит, потеря 0,5–1% веса в неделю и высокий белок, чтобы сохранить мышцы.':'For fat loss: a moderate deficit, losing 0.5–1% of body weight a week and high protein to keep muscle.',
+'Ты спишь меньше 6 часов. Несколько коротких ночей снижают силу в базовых движениях, поэтому не гонись за рекордами.':'You sleep under 6 hours. Several short nights reduce strength in the basic lifts, so do not chase records.',
+'Из-за колен приседы заменены жимом ногами, выпады — мостиком, разгибания ног убраны. Это осторожная практика.':'Because of your knees, squats are replaced by leg press, lunges by bridges, and leg extensions are removed. This is cautious practice.',
+'Из-за плеч убраны жим стоя и отжимания на брусьях. Это осторожная практика.':'Because of your shoulders, overhead press and dips are removed. This is cautious practice.',
+'При сердце или давлении интервалов нет, нагрузка умеренная. Перед стартом обсуди план с врачом.':'With heart or blood pressure issues there are no intervals and the load is moderate. Discuss the plan with a doctor before starting.',
+'Кардио нужно для сердца: добавь прогулки в течение дня (рекомендация ВОЗ).':'Cardio is good for the heart: add walks during the day (WHO guideline).',
+'Выполни 2 тренировки на неделе, чтобы начать серию.':'Do 2 workouts this week to start a streak.','Добрый день':'Good afternoon','Доброе утро':'Good morning','Добрый вечер':'Good evening','Доброй ночи':'Good night'
+});
+PAT.push(
+ [/^· (.+), около (\d+) минут$/,(m,f,n)=>`· ${FOCUS_EN[f]||tr(f)}, about ${n} min`],[/^(\d+) минут\. Темп, при котором можешь говорить фразами\.$/,(m,n)=>`${n} minutes. A pace where you can speak in phrases.`],[/^(\d+) минут\. 4 раза по 3 минуты тяжело, между ними 2 минуты легко\.$/,(m,n)=>`${n} minutes. 4 rounds of 3 minutes hard, 2 minutes easy between.`],
+ [/^Выполни (\d+) \S+ на неделе, чтобы начать серию\.$/,(m,n)=>`Do ${n} ${n==1?'workout':'workouts'} this week to start a streak.`],
+ [/^(\d+) \S+ тренировк\S* в неделю, до (\d+) минут\. Запас повторов 2–3: отказ не нужен\.$/,(m,n,t)=>`${n} strength ${n==1?'workout':'workouts'} a week, up to ${t} minutes. Keep 2–3 reps in reserve: no need to go to failure.`],
+ [/^Кардио: (\d+) \S+ в неделю \((.+), (\d+) мин\)(.*)\. Остальные минуты ВОЗ добираешь ходьбой в течение дня\.$/,(m,n,l,t,rest)=>`Cardio: ${n} ${n==1?'session':'sessions'} a week (${tr(l[0].toUpperCase()+l.slice(1)).toLowerCase()}, ${t} min)${rest.includes('в дни отдыха')?(rest.includes('часть')?', some on rest days as easy walks':', on rest days as easy walks'):''}. You make up the rest of the WHO minutes by walking during the day.`],
+ [/^(.+), т(вой план готов)$/,(m,n)=>`${n}, your plan is ready`],[/^(.+), твой план готов$/,(m,n)=>`${n}, your plan is ready`],
+ [/^(Доброй ночи|Доброе утро|Добрый день|Добрый вечер), (.+)$/,(m,g,n)=>({'Доброй ночи':'Good night','Доброе утро':'Good morning','Добрый день':'Good afternoon','Добрый вечер':'Good evening'}[g])+', '+n]
+);
 const EN2={};Object.keys(EN).forEach(k=>{const k2=k.replace(/^[^\p{L}\p{N}«"(]+/u,'');if(k2&&!(k2 in EN2))EN2[k2]=EN[k].replace(/^[^\p{L}\p{N}«"(]+/u,'')});
 function tr(s){
   if(LANG!=='en'||!s)return s;
   const t=s.replace(/\s+/g,' ').trim();if(!t)return s;
   let r=EN[t];if(r==null)r=EN2[t.replace(/^[^\p{L}\p{N}«"(]+/u,'')];if(r==null){for(const [re,f] of PAT){const m=t.match(re);if(m){r=f(...m);break}}}
+  if(r==null&&t.includes(' · ')){const parts=t.split(' · ').map(p=>{const dots=p.endsWith(' …');const q=dots?p.slice(0,-2):p;const x=tr(q);return x+(dots?' …':'')});const j=parts.join(' · ');if(j!==t)r=j}
   return r==null?s:s.replace(t,r);
 }
 function i18nNode(root){

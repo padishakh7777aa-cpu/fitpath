@@ -33,7 +33,7 @@ export async function handleUpdate(update, env, tg, store, rnd = Math.random) {
       if (!(await store.get(chat)) && (await store.count()) >= limit) return say("Сейчас новые напоминания временно недоступны.");
       const hhmm = `${String(t[0]).padStart(2, "0")}:${String(t[1]).padStart(2, "0")}`;
       const u = await store.put(chat, { time: hhmm, last_sent: null });
-      return say(`Готово! Каждый день в ${hhmm} (${u.tz || env.DEFAULT_TZ || "UTC"}) напомню про тренировку. Yeah buddy! 💪\nЕсли время неверное, укажи свой пояс: /tz Europe/Moscow`);
+      return say(`Готово! Каждый день в ${hhmm} (${u.tz || env.DEFAULT_TZ || "UTC"}) напомню про тренировку.\nЕсли время неверное, укажи свой пояс: /tz Europe/Moscow`);
     }
     case "/tz": {
       if (!args[0] || !validTz(args[0])) return say("Формат: /tz Europe/Moscow (например Asia/Tashkent, Europe/Kyiv)");
@@ -58,7 +58,7 @@ export async function runSchedule(env, tg, store, now = new Date()) {
     for (const d of dueMessages(u, env.DEFAULT_TZ || "UTC", now)) {
       try {
         if (d.kind === "remind") {
-          await tg("sendMessage", { chat_id: u.chat_id, text: `⏰ Пора в зал!\n${pick(QUOTES)}`, reply_markup: appButton(env, "▶ Начать тренировку") });
+          await tg("sendMessage", { chat_id: u.chat_id, text: `⏰ Время тренировки.\n${pick(QUOTES)}`, reply_markup: appButton(env, "▶ Начать тренировку") });
           await store.put(u.chat_id, { last_sent: d.mark });
         } else {
           await tg("sendMessage", { chat_id: u.chat_id, text: "📅 Итоги недели готовы. Открой «Прогресс» и посмотри, сколько ты сделал и какие рекорды поставил.", reply_markup: appButton(env, "📈 Открыть прогресс") });
@@ -74,7 +74,7 @@ export async function runSchedule(env, tg, store, now = new Date()) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (req.method === "GET" && url.pathname === "/") return new Response("LIGHTWEIGHT bot is running");
+    if (req.method === "GET" && url.pathname === "/") return new Response("FORMA bot is running");
     if (req.method !== "POST" || url.pathname !== "/webhook") return new Response("Not found", { status: 404 });
     if (!env.WEBHOOK_SECRET || req.headers.get("x-telegram-bot-api-secret-token") !== env.WEBHOOK_SECRET)
       return new Response("Forbidden", { status: 403 });

@@ -47,7 +47,7 @@ function weekQuest(){
 const questsDone=()=>store.get('quests',[]);
 function questCard(){
   const q=weekQuest(),seen=questsDone();
-  if(q.done&&!seen.includes(q.wk)){store.set('quests',[...seen,q.wk]);setTimeout(()=>{try{hap('heavy')}catch(e){}toast('🎯 Квест недели выполнен!')},500)}
+  if(q.done&&!seen.includes(q.wk)){store.set('quests',[...seen,q.wk]);setTimeout(()=>{try{hap('heavy')}catch(e){}toast('Квест недели выполнен')},500)}
   return `<div class="card quest ${q.done?'ok':''}"><div class="row sb"><b>Квест недели</b><span class="tag ${q.done?'ok':''}">${q.done?'выполнен':q.cur+'/'+q.goal}</span></div>
    <div style="margin-top:4px">${q.t}</div><div class="bar"><i style="width:${Math.round(q.cur/q.goal*100)}%"></i></div></div>`;
 }
@@ -59,7 +59,7 @@ function findPR(prevLog,sets){
   return top;
 }
 function prCard(p){
-  return `<div class="card pr"><div class="burst" aria-hidden="true">${['🎉','✨','🏆','✨','🎉'].map((e,i)=>`<span style="--i:${i}">${e}</span>`).join('')}</div>
+  return `<div class="card pr"><div class="burst" aria-hidden="true">${['✦','·','✦','·','✦'].map((e,i)=>`<span style="--i:${i}">${e}</span>`).join('')}</div>
    <div class="hint">Новый личный рекорд</div><b style="font-size:18px">${p.name}</b><div style="font-size:22px;font-weight:800;color:var(--accent)">${p.w} кг × ${p.r}</div></div>`;
 }
 /* ---------- Уровни мышц ---------- */
@@ -71,6 +71,6 @@ function muscleLevels(){
 }
 function levelsCard(){
   const L=muscleLevels();
-  return `<div class="card"><b>🧬 Уровни мышц</b><div class="hint">Растут от записанных подходов. Уровень не зависит от веса, только от регулярной работы.</div>
-   ${L.map(m=>`<div class="lvlrow"><span>${m.ico} ${m.name}</span><b>Ур. ${m.lvl}</b><div class="bar"><i style="width:${m.pct}%"></i></div></div>`).join('')}</div>`;
+  return `<div class="card"><b>Уровни мышц</b><div class="hint">Растут от записанных подходов. Уровень не зависит от веса, только от регулярной работы.</div>
+   ${L.map(m=>`<div class="lvlrow"><span>${m.name}</span><b>Ур. ${m.lvl}</b><div class="bar"><i style="width:${m.pct}%"></i></div></div>`).join('')}</div>`;
 }

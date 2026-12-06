@@ -1,4 +1,4 @@
-const APP_VERSION='3.0.0';
+const APP_VERSION='4.0.0';
 // ---- ленивая загрузка 3D (three.js, персонаж): подгружается в фоне после первого экрана ----
 const ASSET_Q=(()=>{try{const s=document.currentScript&&document.currentScript.src||'';return s.includes('?')?'?'+s.split('?')[1]:''}catch(e){return ''}})();
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
@@ -134,15 +134,15 @@ function logHtml(k){
 function histHtml(k){
   const a=S.log[k]||[];if(!a.length)return 'Пока нет записей.';
   const pr=a.reduce((m,x)=>x.w>m.w?x:m,a[0]);
-  return `🏆 Рекорд: <b>${pr.w} кг × ${pr.r}</b><br>`+a.slice(-4).reverse().map(x=>`${x.d}: ${x.w} кг × ${x.r}`).join('<br>');
+  return `Рекорд: <b>${pr.w} кг × ${pr.r}</b><br>`+a.slice(-4).reverse().map(x=>`${x.d}: ${x.w} кг × ${x.r}`).join('<br>');
 }
 function exScreen(k){
   const e=EX[k];
   const mus={legs:'Ноги',glutes:'Ягодицы',back:'Спина',chest:'Грудь',shoulders:'Плечи',arms:'Руки',abs:'Пресс'};
   return `<button class="back" id="back">‹ Назад</button><h1>${e.name}</h1><div>${(MUS[k]||[]).map(m=>`<span class="tag warn">${mus[m]}</span>`).join('')}<span class="hint">${e.muscles}</span></div>
-  <div class="stage3" id="figwrap"><div class="phase" id="ph">${e.phases[0]}</div><div class="reps" id="rp">Повтор 1</div><div class="hintdrag">☝ покрути пальцем</div></div>
+  <div class="stage3" id="figwrap"><div class="phase" id="ph">${e.phases[0]}</div><div class="reps" id="rp">Повтор 1</div><div class="hintdrag">покрути пальцем</div></div>
   <div class="views" id="views"><button data-v="0">Сбоку</button><button data-v="35" class="on">3/4</button><button data-v="90">Спереди</button><button data-v="spin">⟳ Вращать</button></div>
-  <div class="ctrl"><button class="btn ghost small" id="pp">⏸ Пауза</button><button class="btn ghost small" id="sp">🐢 Медленно</button></div>
+  <div class="ctrl"><button class="btn ghost small" id="pp">Пауза</button><button class="btn ghost small" id="sp">Медленно</button></div>
   <h2>Как делать</h2><div class="card"><ol style="padding-left:20px;margin:0">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
   <div class="card"><b>Темп:</b> ${e.tempo}</div>
   <details class="card"><summary>Подробнее: ошибки, рычаги, травмы</summary><h2>Частые ошибки</h2>${e.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}${mechHtml(k)}</details>${logHtml(k)}`;
@@ -156,8 +156,8 @@ function bindEx(k){
     activePlayer=pl;
     pl.onPhase=ph=>{$('#ph').textContent=e.phases[ph]};
     pl.onRep=n=>{$('#rp').textContent='Повтор '+(n+1)};
-    $('#pp').onclick=function(){pl.paused=!pl.paused;this.textContent=pl.paused?'▶ Продолжить':'⏸ Пауза';hap()};
-    $('#sp').onclick=function(){pl.speed=pl.speed===1?0.4:1;this.textContent=pl.speed===1?'🐢 Медленно':'🐇 Обычная';hap()};
+    $('#pp').onclick=function(){pl.paused=!pl.paused;this.textContent=pl.paused?'Продолжить':'Пауза';hap()};
+    $('#sp').onclick=function(){pl.speed=pl.speed===1?0.4:1;this.textContent=pl.speed===1?'Медленно':'Обычная';hap()};
   };
   // мгновенная 2D-анимация: показывается, пока 3D догружается (или если 3D недоступно)
   const show2D=()=>{
@@ -243,14 +243,14 @@ function foodScreen(){
    <h1 style="margin:2px 0 8px">${r.kcal} ккал</h1>
    <div class="macro"><div><b>${r.prot} г</b><span>белки</span></div><div><b>${r.fat} г</b><span>жиры</span></div><div><b>${r.carb} г</b><span>углеводы</span></div></div>
    <div class="hint">Вода: около ${r.water} л в день</div></div>
-  <div class="row sb"><h2 style="margin:0">Что съесть сегодня</h2><button class="btn small ghost" id="shuffle">🔀 Другое</button></div>
+  <div class="row sb"><h2 style="margin:0">Что съесть сегодня</h2><button class="btn small ghost" id="shuffle">Другое</button></div>
   <div class="card meal"><table>${mp.map(m=>`<tr><td><b>${m.n}</b></td><td>${m.items.filter(x=>!/овощи/.test(x)).map(i=>`• ${i}`).join('<br>')}</td></tr>`).join('')}</table>
    <div class="hint" style="margin-top:6px">Вес указан в сыром или сухом виде. Добавляй овощи без ограничений.</div></div>
   ${menuBlock(r)}
   <h2>Просто о питании</h2><div class="card"><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>
   <h2>Спортпит для тебя</h2>${mySupps().map(s=>`<div class="sup"><b>${s[0]}</b><div>${s[1]}</div><div class="hint">${s[2]}</div></div>`).join('')}
   <div class="hint" style="margin:6px 0"><a href="#" id="allsup" class="lnk">Весь список добавок и что не нужно</a></div>
-  <details class="card"><summary>⚙️ Уточнить расчёт</summary>
+  <details class="card"><summary>Уточнить расчёт</summary>
    <label>Цель</label><div class="seg" id="goal">${[['mass','Набор массы'],['cut','Похудение'],['keep','Форма']].map(([x,t])=>`<button data-v="${x}" class="${p.goal===x?'on':''}">${t}</button>`).join('')}</div>
    <label for="act">Сколько тренируешься</label><select id="act">${[[1.2,'Почти не двигаюсь'],[1.375,'1–3 тренировки в неделю'],[1.55,'3–5 тренировок в неделю'],[1.725,'6–7 тренировок в неделю']].map(([x,t])=>`<option value="${x}" ${p.act==x?'selected':''}>${t}</option>`).join('')}</select>
    <div class="grid2"><div><label for="age">Возраст</label><input id="age" type="number" value="${p.age}"></div><div><label for="w">Вес, кг</label><input id="w" type="number" value="${p.w}"></div></div>
@@ -318,6 +318,8 @@ document.addEventListener('visibilitychange',()=>{
 });
 // родная кнопка «Назад» Telegram
 function goBack(){
+  if(!S.level||(S.cq&&S.cq.show)){const c=S.cq;if(c&&c.welcomed&&!c.phase&&c.i>0){c.i--;c.last=null;render()}else if(c&&c.welcomed&&!c.phase){c.welcomed=false;render()}return}
+  if(S.screen==='paywall'){S.screen=null;render();return}
   if(S.screen==='guide'){const x=$('#gexit');if(x)x.click();return}
   if(S.screen==='summary'){S.screen=null;S.summary=null;render();return}
   if(S.screen==='session'){S.screen=null;render();return}
@@ -327,14 +329,15 @@ function goBack(){
 }
 function syncBack(){
   try{if(!tg||!tg.BackButton)return;
-    const need=!!(S.level&&(S.ex||S.progPick||S.screen||(SUBTABS.includes(S.tab))));
+    const chatBack=!!(S.cq&&S.cq.show&&S.cq.welcomed&&!S.cq.phase)||(!S.level&&S.cq&&S.cq.welcomed&&!S.cq.phase);
+    const need=chatBack||!!(S.level&&!(S.cq&&S.cq.show)&&(S.ex||S.progPick||S.screen||(SUBTABS.includes(S.tab))));
     need?tg.BackButton.show():tg.BackButton.hide();}catch(e){}
 }
 try{if(tg&&tg.BackButton)tg.BackButton.onClick(goBack)}catch(e){}
 function showCrash(e){
   try{console.error('render crash',e)}catch(_){}
   const v=document.querySelector('#view');if(!v)return;
-  v.innerHTML=`<div class="crash"><div class="e">😵</div><h1>Что-то пошло не так</h1><p class="hint">Не переживай, твои данные сохранены. Попробуй вернуться на главный экран.</p>
+  v.innerHTML=`<div class="crash"><h1>Что-то пошло не так</h1><p class="hint">Не переживай, твои данные сохранены. Попробуй вернуться на главный экран.</p>
    <button class="btn" id="crashhome" style="margin-top:14px">На главный экран</button><button class="btn ghost" id="crashreload" style="margin-top:8px">Перезагрузить</button></div>`;
   const h=document.querySelector('#crashhome');if(h)h.onclick=()=>{S.ex=null;S.screen=null;S.progPick=false;S.tab='plan';try{guideCleanup&&guideCleanup()}catch(_){}render()};
   const r=document.querySelector('#crashreload');if(r)r.onclick=()=>location.reload();

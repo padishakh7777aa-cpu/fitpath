@@ -214,3 +214,9 @@ textarea,input[type=number],select{background:var(--card);color:var(--text);bord
 .wd.bonus{border-style:dashed}
 
 :root{--bad:#ff7a75}h1.q{margin:0}
+
+.toast{font-size:14px;font-weight:600;padding:10px 16px;border-radius:12px;letter-spacing:0;max-width:88vw;text-align:center}
+
+.chev{color:var(--hint);font-size:22px;line-height:1}.exph{color:var(--accent);display:flex;justify-content:center;margin:6px 0}
+.warnbox{background:rgba(126,224,195,.07);border:1px solid rgba(126,224,195,.25);border-left:3px solid var(--accent);color:var(--text)}
+.hero::before,.hero::after{display:none!important}

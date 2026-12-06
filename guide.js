@@ -66,7 +66,7 @@ function gDur(g){const D=guideDay(g);let s=0;D.ex.forEach(e=>{s+=e.s*(45+e.rest)
 
 /* ---------- экран ---------- */
 function guideScreen(){
-  return `<div id="gtop"><button class="back" id="gexit" style="margin:0">✕ Выйти</button><div class="hint" id="gstep"></div><button class="chip" id="gsnd">${S.snd===false?'🔇':'🔊'}</button></div>
+  return `<div id="gtop"><button class="back" id="gexit" style="margin:0">Выйти</button><div class="hint" id="gstep"></div><button class="chip" id="gsnd">${S.snd===false?'Звук выкл':'Звук'}</button></div>
   <div id="gprog"><div id="gprogbar"></div></div>
   <div class="stage3" id="gstage" style="height:250px"><div class="phase" id="gph"></div></div>
   <div id="gbody"></div>`;
@@ -85,7 +85,7 @@ function bindGuide(){
   $('#gexit').onclick=()=>{
     if(g.res.some(x=>x.t==='work')){if(confirm('Завершить тренировку? Выполненные подходы сохранятся.'))finishGuided()}
     else if(confirm('Выйти без сохранения?')){guideCleanup();S.g=null;store.set('gsess',null);S.screen=null;render()}};
-  const sb=$('#gsnd');if(sb)sb.onclick=()=>{S.snd=S.snd===false;store.set('snd',S.snd);sb.textContent=S.snd===false?'🔇':'🔊';if(S.snd!==false)beep(880,.1)};
+  const sb=$('#gsnd');if(sb)sb.onclick=()=>{S.snd=S.snd===false;store.set('snd',S.snd);sb.textContent=S.snd===false?'Звук выкл':'Звук';if(S.snd!==false)beep(880,.1)};
   updateGuide();
 }
 function guideCleanup(){
@@ -101,7 +101,7 @@ async function setStage(key){
   const wrap=$('#gstage');if(!wrap)return;
   [...wrap.querySelectorAll('canvas,svg,.gph')].forEach(n=>n.remove());
   const ph=$('#gph'),e=EX[key];
-  if(!e){const tx=txFor(key),d=document.createElement('div');ph.textContent='';d.className='gph';d.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:12px';d.innerHTML='<div style="font-size:56px">🏋️</div>'+(tx?'<div class="tag warn">'+tx.m+'</div>':'');wrap.appendChild(d);return}
+  if(!e){const tx=txFor(key),d=document.createElement('div');ph.textContent='';d.className='gph';d.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:12px';d.innerHTML='<div class="exph">'+ic('strength',56)+'</div>'+(tx?'<div class="tag warn">'+tx.m+'</div>':'');wrap.appendChild(d);return}
   ph.textContent=e.phases[0];
   const period=key==='plank'?5:3.6;
   const phase=p=>{const x=$('#gph');if(x)x.textContent=e.phases[p]};
@@ -144,7 +144,7 @@ function updateGuide(){
 function gIntro(g,D,steps){
   $('#gbody').innerHTML=`<h1 style="margin:12px 0 4px">${D.n}</h1><div class="hint">${D.ex.length} ${plural(D.ex.length,['упражнение','упражнения','упражнений'])} · около ${gDur(g)} минут</div>
   ${store.get('safety',false)?'':`<div class="warnbox" id="gsafe" style="font-size:13px"><b>Перед первой тренировкой</b><ul style="margin:6px 0 0;padding-left:18px"><li>Сделай короткую разминку 5 минут.</li><li>Выбирай вес, с которым техника остаётся чистой.</li><li>При боли в суставе, головокружении или боли в груди остановись.</li></ul></div>`}
-  <button class="btn xl pulse" id="gstart" style="margin:12px 0">▶ Погнали!</button>
+  <button class="btn xl pulse" id="gstart" style="margin:12px 0">Погнали!</button>
   <div class="card"><table>${D.ex.map((e,ei)=>{const w=g.base[ei],k=exKey(e.id),bw=isBW(e,k);
     return `<tr><td><b>${exName(e.id)}</b><div class="hint">${e.s} ${plural(e.s,['подход','подхода','подходов'])} по ${repsText(e.r)}</div></td><td style="text-align:right;white-space:nowrap">${bw?'вес тела':g.unk[ei]?'подберём':'<b>'+fw(w)+' кг</b>'}</td></tr>`}).join('')}</table></div>
   <div class="hint" style="text-align:center">Просто делай то, что показываю. Вес и отдых я подскажу.</div>`;
@@ -160,16 +160,16 @@ function gWork(g,D,steps,s){
    <div class="row sb" style="margin-top:12px"><h1 style="margin:0">${exName(e.id)}</h1><span class="tag ${warm?'warn':''}">${warm?'Разминка':`${s.si+1} из ${s.sets}`}</span></div>
    <div class="bigline" id="gbig">${unk?'Выбери вес':big()}</div>
    <div class="hint" style="text-align:center">${warm?'Лёгкий подход для разогрева':`${/отказ/.test(e.r)?'Делай '+repsText(e.r).replace(/\s*до отказа/,'')+' повторений, пока не почувствуешь, что почти предел — с хорошей техникой':'Сделай '+repsText(e.r)+' повторений. Остановись, когда останется ещё '+e.rir+' в запасе'}.`}</div>
-   ${e.note&&!warm?`<div class="hint" style="text-align:center;margin-top:4px">💡 ${plain(e.note)}</div>`:''}
-   ${timed?`<div class="card" style="text-align:center"><div id="gtimer" style="font-family:Impact,sans-serif;font-size:64px;color:var(--accent)">${s.r}</div><button class="btn xl" id="gtstart">⏱ Старт</button></div>`:
+   ${e.note&&!warm?`<div class="hint" style="text-align:center;margin-top:4px">${plain(e.note)}</div>`:''}
+   ${timed?`<div class="card" style="text-align:center"><div id="gtimer" style="font-family:Impact,sans-serif;font-size:64px;color:var(--accent)">${s.r}</div><button class="btn xl" id="gtstart">Старт</button></div>`:
    `<div class="gsteppers" id="gst" style="${unk?'':'display:none'}">
      <div class="gst"><span class="hint">${bw?'Добавить вес, кг':'Вес, кг'}</span><div><button data-d="w-2.5">−</button><b id="gw">${fw(g.cur.w)}</b><button data-d="w+2.5">+</button></div></div>
      <div class="gst"><span class="hint">Повторы</span><div><button data-d="r-1">−</button><b id="gr">${s.r}</b><button data-d="r+1">+</button></div></div></div>
    ${unk?`<div class="hint" style="margin:4px 0 8px">Не знаю твой стартовый вес. Подбери такой, чтобы закончить с запасом — дальше я запомню.</div>`:''}
-   <button class="btn xl" id="gdone">✔ Сделал</button>
+   <button class="btn xl" id="gdone">Сделал</button>
    ${unk?'':'<div style="text-align:center;margin-top:8px"><a href="#" id="gedit" class="lnk">Изменить вес или повторы</a></div>'}`}
-   ${(!ex&&!warm&&txFor(k))?`<details class="card" open><summary>📖 Как делать правильно</summary><ol style="padding-left:20px;margin:8px 0">${txFor(k).s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}
-   ${ex&&!warm?`<details class="card"><summary>📖 Как делать правильно</summary><ol style="padding-left:20px;margin:8px 0">${ex.steps.map(x=>`<li>${x}</li>`).join('')}</ol><div>${ex.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}</div></details>`:''}
+   ${(!ex&&!warm&&txFor(k))?`<details class="card" open><summary>Как делать правильно</summary><ol style="padding-left:20px;margin:8px 0">${txFor(k).s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}
+   ${ex&&!warm?`<details class="card"><summary>Как делать правильно</summary><ol style="padding-left:20px;margin:8px 0">${ex.steps.map(x=>`<li>${x}</li>`).join('')}</ol><div>${ex.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}</div></details>`:''}
    <div style="text-align:center;margin-top:10px"><a href="#" id="gskip" class="lnk">Пропустить упражнение</a></div>`;
   const cur=g.cur,gb=$('#gbig');
   const ge=$('#gedit');if(ge)ge.onclick=ev=>{ev.preventDefault();$('#gst').style.display='grid';ge.remove()};
@@ -189,9 +189,9 @@ function gRest(g,D,steps,s,nx){
   const nw=nx?(nx.t==='warm'?nx.w:(g.w[nx.ei]??g.base[nx.ei])):0;
   $('#gbody').innerHTML=`<div style="text-align:center;margin-top:10px"><div class="hint">Отдых</div>
    <div class="ring" id="gring"><div class="ringin"><b id="gcount">0:00</b></div></div></div>
-   ${nx?`<div class="card"><div class="hint">Дальше</div><b>${exName(ne.id)}</b><div class="hint">${nx.t==='warm'?'Разминка':`Подход ${nx.si+1}/${nx.sets}`} · ${isBW(ne,exKey(ne.id))?'вес тела':fw(nw)+' кг'} × ${nx.r}${parseR(ne.r).timed?' сек':''}</div></div>`:`<div class="card"><b>Это был последний подход 🎉</b><div class="hint">Нажми «Завершить», чтобы увидеть итоги.</div></div>`}
-   ${last&&last.t==='work'?`<div class="card"><div class="hint" style="margin-bottom:6px">Как был подход?</div><div class="seg" id="gfb"><button data-f="hard">😅 Тяжело</button><button data-f="ok" class="on">👌 Нормально</button><button data-f="easy">😎 Легко</button></div></div>`:''}
-   <div class="row" style="gap:8px"><button class="btn ghost" id="g30">+30 сек</button><button class="btn" id="gnext">${nx?'Дальше →':'🏁 Завершить'}</button></div>`;
+   ${nx?`<div class="card"><div class="hint">Дальше</div><b>${exName(ne.id)}</b><div class="hint">${nx.t==='warm'?'Разминка':`Подход ${nx.si+1}/${nx.sets}`} · ${isBW(ne,exKey(ne.id))?'вес тела':fw(nw)+' кг'} × ${nx.r}${parseR(ne.r).timed?' сек':''}</div></div>`:`<div class="card"><b>Это был последний подход</b><div class="hint">Нажми «Завершить», чтобы увидеть итоги.</div></div>`}
+   ${last&&last.t==='work'?`<div class="card"><div class="hint" style="margin-bottom:6px">Как был подход?</div><div class="seg" id="gfb"><button data-f="hard">Тяжело</button><button data-f="ok" class="on">Нормально</button><button data-f="easy">Легко</button></div></div>`:''}
+   <div class="row" style="gap:8px"><button class="btn ghost" id="g30">+30 сек</button><button class="btn" id="gnext">${nx?'Дальше →':'Завершить'}</button></div>`;
   const fb=last&&last.t==='work'?last:null;
   document.querySelectorAll('#gfb button').forEach(b=>b.onclick=()=>{
     hap();document.querySelectorAll('#gfb button').forEach(x=>x.classList.toggle('on',x===b));

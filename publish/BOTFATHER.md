@@ -4,14 +4,14 @@
 Картинки лежат в папке `publish/`.
 
 ## 1. Создать бота (если ещё нет)
-В @BotFather: `/newbot` → имя **LIGHTWEIGHT** → username, оканчивающийся на `bot` (например `lightweight_fit_bot`). Сохрани токен.
+В @BotFather: `/newbot` → имя **FORMA** → username, оканчивающийся на `bot` (например `forma_plan_bot`). Сохрани токен.
 
 ## 2. Оформление бота (копируй и вставляй)
 | Команда BotFather | Что вставить |
 |---|---|
 | `/setuserpic` | файл `publish/bot_avatar_512.png` |
-| `/setabouttext` (до 120 знаков) | `Тренировки с гидом, 3D-техника, питание и прогресс. Light weight, baby! 💪` |
-| `/setdescription` (до 512 знаков) | `Тренировка с гидом в кармане. Приложение само показывает, что делать, подсказывает вес и отдых. 3D-техника 24 упражнений, готовые программы для новичков и опытных, питание под цель, прогресс и достижения. Не заменяет врача.` |
+| `/setabouttext` (до 120 знаков) | `Личный план тренировок, кардио и питания на основе исследований. Под твои дни и время.` |
+| `/setdescription` (до 512 знаков) | `FORMA — научный наставник по тренировкам.\n\nОтветь на несколько вопросов, и получишь план под твои дни, время и ограничения: силовые, кардио, калории и белок.\n\n• Подсказываю вес и отдых\n• Показываю технику в 3D\n• Подстраиваю нагрузку по твоим записям\n• Каждый вывод — со ссылкой на исследование\n\nНе заменяет врача.` |
 | `/setdescriptionpic` | файл `publish/app_banner_640x360.png` |
 | `/setcommands` | см. блок ниже |
 
@@ -33,16 +33,16 @@ help - Помощь
 
 ## 4. Мини-приложение со своей ссылкой (по желанию)
 `/newapp` → выбери бота и вставляй по шагам:
-1. **Название:** `LIGHTWEIGHT`
-2. **Описание (до 255 знаков):** `Тренировка с гидом: покажу, что делать, подскажу вес и отдых. 3D-техника, питание под цель, прогресс и достижения.`
+1. **Название:** `FORMA`
+2. **Описание (до 255 знаков):** `Личный план тренировок, кардио и питания под твои дни и время. Подсказки веса, 3D-техника, источники исследований.`
 3. **Фото 640×360:** `publish/app_banner_640x360.png`
 4. **GIF:** отправь `/empty`
 5. **Web App URL:** `https://padishakh7777aa-cpu.github.io/fitpath/`
 6. **Короткое имя:** `train` → ссылка станет `https://t.me/<бот>/train`
 
 ## 5. Texts in English (если нужен англоязычный бот)
-- About: `Guided workouts, 3D technique, nutrition and progress. Light weight, baby! 💪`
-- Description: `A guided workout in your pocket. The app shows what to do, suggests weights and rest, with 3D technique for 24 exercises, ready-made programs, nutrition and progress tracking. Not a substitute for a doctor.`
+- About: `A personal plan for strength, cardio and nutrition, built on research.`
+- Description: `A personal plan built around your days, time and limits: strength, cardio, calories and protein. Weight suggestions, 3D technique and research sources. Not a substitute for a doctor.`
 
 ## 6. Политика конфиденциальности
 Страница: `https://padishakh7777aa-cpu.github.io/fitpath/privacy.html` (укажи эту ссылку, если Telegram или каталог просит политику).

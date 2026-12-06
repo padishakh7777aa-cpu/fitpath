@@ -73,7 +73,7 @@ function weekReview(){
 function reviewCard(){
   if(typeof isPlus==='function'&&!isPlus())return lockCard('Разбор недели');
   const r=weekReview();
-  return `<div class="card"><b>Разбор недели</b><ul style="list-style:none;padding:0;margin:8px 0">${r.items.map(i=>`<li>${i.ico} ${i.t}</li>`).join('')}</ul>
+  return `<div class="card"><b>Разбор недели</b><ul style="list-style:none;padding:0;margin:8px 0">${r.items.map(i=>`<li>${i.t}</li>`).join('')}</ul>
    <div class="warnbox" style="margin:0"><b>Что сделать:</b> ${r.rec}</div></div>`;
 }
 /* ---------- Меню на неделю и список покупок ---------- */
@@ -107,7 +107,7 @@ function menuBlock(r){
   if(typeof isPlus==='function'&&!isPlus())return lockCard('Меню на неделю и список покупок');
   const veg=store.get('veg',false),menu=weekMenu(r,veg),shop=shoppingList(menu),done=store.get('shop',{});
   const dn=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-  return `<details class="card"><summary>🛒 Меню на неделю и список покупок</summary>
+  return `<details class="card"><summary>Меню на неделю и список покупок</summary>
    <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="vegc" ${veg?'checked':''}> Без мяса и рыбы</label>
    <div class="hint">Подобрано под твои ${r.kcal} ккал и ${r.prot} г белка. Вес в сыром или сухом виде. Пищевая ценность взята по справочным таблицам и округлена: ориентир, а не точный расчёт.</div>
    <h2>Список покупок на 7 дней</h2>
@@ -139,12 +139,12 @@ function challengeCard(){
   const me=weekStats(weekStart(Date.now())),mt=Math.round(me.ton/100)/10,fresh=Date.now()-c.w<14*864e5;
   if(!fresh)return '';
   const win=me.days>c.d||(me.days===c.d&&mt>=c.t);
-  return `<div class="card" style="border-color:var(--accent)"><div class="row sb"><b>⚔️ Вызов от ${String(c.n).replace(/[<>&"]/g,'')}</b><button class="btn ghost small" id="chalx" style="width:auto">Скрыть</button></div>
+  return `<div class="card" style="border-color:var(--accent)"><div class="row sb"><b>Вызов от ${String(c.n).replace(/[<>&"]/g,'')}</b><button class="btn ghost small" id="chalx" style="width:auto">Скрыть</button></div>
    <div class="hint">Его неделя: ${c.d} ${plural(c.d,['тренировка','тренировки','тренировок'])}, ${c.t} т. Данные введены им самим и не проверяются.</div>
-   <div style="margin-top:6px">У тебя сейчас: <b>${me.days}</b> ${plural(me.days,['тренировка','тренировки','тренировок'])}, <b>${mt} т</b> ${win?'· ты впереди 💪':'· догоняй!'}</div></div>`;
+   <div style="margin-top:6px">У тебя сейчас: <b>${me.days}</b> ${plural(me.days,['тренировка','тренировки','тренировок'])}, <b>${mt} т</b> ${win?'· ты впереди':'· догоняй'}</div></div>`;
 }
 function sendChallenge(){
-  const txt=`⚔️ Бросаю вызов: на этой неделе ${myWeekChallenge().d} ${plural(myWeekChallenge().d,['тренировка','тренировки','тренировок'])}. Сможешь больше?`;
+  const txt=`Бросаю вызов: на этой неделе ${myWeekChallenge().d} ${plural(myWeekChallenge().d,['тренировка','тренировки','тренировок'])}. Сможешь больше?`;
   const url='https://t.me/share/url?url='+encodeURIComponent(challengeUrl())+'&text='+encodeURIComponent(txt);
   try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);return}}catch(e){}window.open(url,'_blank');
 }
