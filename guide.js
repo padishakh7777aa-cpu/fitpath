@@ -161,6 +161,7 @@ function gWork(g,D,steps,s){
    <div class="bigline" id="gbig">${unk?'Выбери вес':big()}</div>
    <div class="hint" style="text-align:center">${warm?'Лёгкий подход для разогрева':`${/отказ/.test(e.r)?'Делай '+repsText(e.r).replace(/\s*до отказа/,'')+' повторений, пока не почувствуешь, что почти предел — с хорошей техникой':'Сделай '+repsText(e.r)+' повторений. Остановись, когда останется ещё '+e.rir+' в запасе'}.`}</div>
    ${e.note&&!warm?`<div class="hint" style="text-align:center;margin-top:4px">${plain(e.note)}</div>`:''}
+   ${coachCue(e,k,s,g)}
    ${timed?`<div class="card" style="text-align:center"><div id="gtimer" style="font-family:Impact,sans-serif;font-size:64px;color:var(--accent)">${s.r}</div><button class="btn xl" id="gtstart">Старт</button></div>`:
    `<div class="gsteppers" id="gst" style="${unk?'':'display:none'}">
      <div class="gst"><span class="hint">${bw?'Добавить вес, кг':'Вес, кг'}</span><div><button data-d="w-2.5">−</button><b id="gw">${fw(g.cur.w)}</b><button data-d="w+2.5">+</button></div></div>
@@ -168,9 +169,11 @@ function gWork(g,D,steps,s){
    ${unk?`<div class="hint" style="margin:4px 0 8px">Не знаю твой стартовый вес. Подбери такой, чтобы закончить с запасом — дальше я запомню.</div>`:''}
    <button class="btn xl" id="gdone">Сделал</button>
    ${unk?'':'<div style="text-align:center;margin-top:8px"><a href="#" id="gedit" class="lnk">Изменить вес или повторы</a></div>'}`}
+   ${!warm?videoBlock(k,true):''}
    ${(!ex&&!warm&&txFor(k))?`<details class="card" open><summary>Как делать правильно</summary><ol style="padding-left:20px;margin:8px 0">${txFor(k).s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}
    ${ex&&!warm?`<details class="card"><summary>Как делать правильно</summary><ol style="padding-left:20px;margin:8px 0">${ex.steps.map(x=>`<li>${x}</li>`).join('')}</ol><div>${ex.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}</div></details>`:''}
    <div style="text-align:center;margin-top:10px"><a href="#" id="gskip" class="lnk">Пропустить упражнение</a></div>`;
+  bindVideo($('#gbody'));
   const cur=g.cur,gb=$('#gbig');
   const ge=$('#gedit');if(ge)ge.onclick=ev=>{ev.preventDefault();$('#gst').style.display='grid';ge.remove()};
   document.querySelectorAll('.gsteppers [data-d]').forEach(b=>b.onclick=()=>{

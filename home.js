@@ -58,7 +58,7 @@ function planScreen(){
   return `${enBanner()}<div class="headrow"><span class="eyebrow">${dt}</span><span class="streak" title="Серия недель подряд">${ws.n} ${plural(ws.n,['неделя','недели','недель'])}</span></div>
   <div class="hello rvw" role="heading" aria-level="2">${greeting().replace(/!$/,'')}</div>
   ${adaptBanners()}${trialBanner()}
-  <div class="rv">${todayCard(p)}</div>${catchUpCard(p)}${checkinCard(p)}
+  <div class="rv">${todayCard(p)}</div>${catchUpCard(p)}${checkinCard(p)}<div class="rv">${coachCard()}</div>
   <h2 class="rv">Эта неделя</h2>
   <div class="card rv">${weekStrip(p,true)}<div class="hint" style="margin-top:12px">${done} из ${total} занятий${ws.n?`. Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.${ws.frozen?' Один пропуск прощён.':''}`:`. Выполни ${weekNeed()} ${plural(weekNeed(),['тренировку','тренировки','тренировок'])}, чтобы начать серию.`}</div></div>
   <h2 class="rv">Цели</h2>

@@ -208,6 +208,9 @@ Object.assign(EN,{'Научный наставник':'Scientific mentor','Си�
 PAT.push([/^(\d+) вопросов$/,(m,n)=>`${n} questions`]);
 
 Object.assign(EN,{'Собери личный план':'Build your personal plan','12 коротких вопросов: силовые, кардио и питание под твои дни, время и ограничения. Старые записи сохранятся.':'12 short questions: strength, cardio and nutrition for your days, time and limitations. Your old records are kept.','Собрать план · 3 минуты':'Build plan · 3 min'});
+
+Object.assign(EN,{'Смотреть технику':'Watch the technique','Видео стороннего автора':'Third-party video','Проверено тренером':'Reviewed by a trainer','Открыть на YouTube':'Open on YouTube'});
+PAT.push([/^(.+) · YouTube$/,(m,a)=>a+' · YouTube'],[/^(Видео стороннего автора|Проверено тренером)\. Видео загрузится с YouTube \(Google\) после нажатия\. ?(.*)$/,(m,t,r)=>(t==='Проверено тренером'?'Reviewed by a trainer':'Third-party video')+'. The video loads from YouTube (Google) after you tap. '+(r?tr(r):'')]);
 const EN2={};Object.keys(EN).forEach(k=>{const k2=k.replace(/^[^\p{L}\p{N}«"(]+/u,'');if(k2&&!(k2 in EN2))EN2[k2]=EN[k].replace(/^[^\p{L}\p{N}«"(]+/u,'')});
 function tr(s){
   if(LANG!=='en'||!s)return s;

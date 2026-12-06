@@ -1,4 +1,4 @@
-const APP_VERSION='4.2.1';
+const APP_VERSION='4.4.0';
 // ---- ленивая загрузка 3D (three.js, персонаж): подгружается в фоне после первого экрана ----
 const ASSET_Q=(()=>{try{const s=document.currentScript&&document.currentScript.src||'';return s.includes('?')?'?'+s.split('?')[1]:''}catch(e){return ''}})();
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
@@ -140,6 +140,7 @@ function exScreen(k){
   const e=EX[k];
   const mus={legs:'Ноги',glutes:'Ягодицы',back:'Спина',chest:'Грудь',shoulders:'Плечи',arms:'Руки',abs:'Пресс'};
   return `<button class="back" id="back">‹ Назад</button><h1>${e.name}</h1><div>${(MUS[k]||[]).map(m=>`<span class="tag warn">${mus[m]}</span>`).join('')}<span class="hint">${e.muscles}</span></div>
+  ${videoBlock(k)}
   <div class="stage3" id="figwrap"><div class="phase" id="ph">${e.phases[0]}</div><div class="reps" id="rp">Повтор 1</div><div class="hintdrag">покрути пальцем</div></div>
   <div class="views" id="views"><button data-v="0">Сбоку</button><button data-v="35" class="on">3/4</button><button data-v="90">Спереди</button><button data-v="spin">⟳ Вращать</button></div>
   <div class="ctrl"><button class="btn ghost small" id="pp">Пауза</button><button class="btn ghost small" id="sp">Медленно</button></div>
@@ -148,7 +149,7 @@ function exScreen(k){
   <details class="card"><summary>Подробнее: ошибки, рычаги, травмы</summary><h2>Частые ошибки</h2>${e.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}${mechHtml(k)}</details>${logHtml(k)}`;
 }
 function bindEx(k){
-  const e=EX[k];
+  const e=EX[k];bindVideo();
   $('#back').onclick=()=>{S.ex=null;render()};
   const wrap=$('#figwrap');let pl=null,pl2=null,sv2=null;
   const period=k==='plank'?5:3.6;

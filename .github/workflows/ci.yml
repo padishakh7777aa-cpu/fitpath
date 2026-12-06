@@ -25,6 +25,8 @@ jobs:
       - run: node tests/qa-fit.js
       - run: node tests/qa-onboarding.js
       - run: node tests/qa-wow.js
+      - run: node tests/qa-coach.js
+      - run: node tests/qa-video.js
       - run: node tests/qa-plus.js
       - run: node tests/qa-lang.js
   bot-worker:

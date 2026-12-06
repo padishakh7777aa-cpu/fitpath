@@ -30,6 +30,7 @@ const BASE=process.env.BASE||'http://localhost:8123';
   ok('показан готовый план',await pg.evaluate(()=>!!document.querySelector('#cfinish')&&!!document.querySelector('.wstrip')));
   const plan=await pg.evaluate(()=>S.plan);
   ok('план: 4 силовых дня, программа верх/низ',plan.prog.freq===4&&plan.prog.id==='u-a-ul4',plan.prog.id);
+  ok('после замены упражнения старая заметка не остаётся',!JSON.stringify(plan.prog.days).includes('Гоблет')||plan.prog.days.every(d=>d.ex.every(e=>e.id!=='legpress'||!/Гоблет/.test(e.note||''))));
   ok('колени: нет приседа, выпадов и разгибаний ног',!JSON.stringify(plan.prog.days).match(/"id":"(squat|lunge|legext)"/));
   await click('#cfinish');
   ok('главный экран по плану: сегодня и неделя',await pg.evaluate(()=>/сегодня/i.test(document.body.innerText)&&!!document.querySelector('.wstrip')));

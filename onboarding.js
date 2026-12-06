@@ -56,7 +56,7 @@ function fitDay(d,mins){
 function applyLimits(P,lim,reasons){
   const swap={knees:[['squat','legpress'],['lunge','bridge'],['legext',null]],shoulders:[['ohp',null],['dips',null],['incline','bench']]};
   lim.forEach(l=>{(swap[l]||[]).forEach(([from,to])=>P.days.forEach(d=>{
-    d.ex=d.ex.map(e=>e.id===from?(to?{...e,id:to}:null):e).filter(Boolean);
+    d.ex=d.ex.map(e=>e.id===from?(to?{...e,id:to,note:''}:null):e).filter(Boolean);
     const seen={};d.ex=d.ex.filter(e=>{const k=e.id+'|'+e.s;if(seen[k])return false;seen[k]=1;return true})}));
   });
   if(lim.includes('knees'))reasons.push({t:'Из-за колен приседы заменены жимом ногами, выпады — мостиком, разгибания ног убраны. Это осторожная практика.'});
