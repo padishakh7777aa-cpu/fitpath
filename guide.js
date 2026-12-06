@@ -68,7 +68,7 @@ function gDur(g){const D=guideDay(g);let s=0;D.ex.forEach(e=>{s+=e.s*(45+e.rest)
 function guideScreen(){
   return `<div id="gtop"><button class="back" id="gexit" style="margin:0">Выйти</button><div class="hint" id="gstep"></div><button class="chip" id="gsnd">${S.snd===false?'Звук выкл':'Звук'}</button></div>
   <div id="gprog"><div id="gprogbar"></div></div>
-  <div class="stage3" id="gstage" style="height:250px"><div class="phase" id="gph"></div></div>
+  <div id="gstage" class="gvideo"></div>
   <div id="gbody"></div>`;
 }
 let _wl=null;
@@ -90,41 +90,18 @@ function bindGuide(){
 }
 function guideCleanup(){
   GD.token++;keepAwake(false);
-  if(GD.player){try{GD.player.stop()}catch(e){}GD.player=null;GD.key=null}
+  GD.key=null;
   if(GD.timer){clearInterval(GD.timer);GD.timer=null}
   if(typeof stopRest==='function')stopRest();
 }
-async function setStage(key){
+function setStage(key){
   if(GD.key===key)return;
-  GD.key=key;const tk=++GD.token;
-  if(GD.player){try{GD.player.stop()}catch(e){}GD.player=null}
+  GD.key=key;
   const wrap=$('#gstage');if(!wrap)return;
-  [...wrap.querySelectorAll('canvas,svg,.gph')].forEach(n=>n.remove());
-  const ph=$('#gph'),e=EX[key];
-  if(!e){const tx=txFor(key),d=document.createElement('div');ph.textContent='';d.className='gph';d.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;padding:12px';d.innerHTML='<div class="exph">'+ic('strength',56)+'</div>'+(tx?'<div class="tag warn">'+tx.m+'</div>':'');wrap.appendChild(d);return}
-  ph.textContent=e.phases[0];
-  const period=key==='plank'?5:3.6;
-  const phase=p=>{const x=$('#gph');if(x)x.textContent=e.phases[p]};
-  const ready=!!(window.THREE&&typeof player3d==='function');
-  let pl2=null,sv2=null;
-  if(!ready){ // 3D ещё грузится — сразу показываем лёгкую 2D-анимацию
-    sv2=document.createElementNS('http://www.w3.org/2000/svg','svg');sv2.style.cssText='position:absolute;inset:0;width:100%;height:100%';
-    wrap.insertBefore(sv2,wrap.firstChild);pl2=player(sv2,key,{period});pl2.onPhase=phase;GD.player=pl2;
-  }
-  let pl=null;
-  try{await load3D()}catch(err){}
-  try{if(has3D()&&typeof mxHas==='function'){if(MX.ready)await MX.ready;
-      if(mxHas(key))pl=await playerMx(wrap,key,{period,mus:MUS[key]});}}catch(err){pl=null}
-  if(tk!==GD.token){if(pl)pl.stop();return}
-  if(!pl){try{if(has3D())pl=player3d(wrap,key,{mus:MUS[key],period})}catch(err){pl=null}}
-  if(tk!==GD.token){if(pl)pl.stop();return}
-  if(!pl){ // 3D недоступно — остаёмся на 2D
-    if(!pl2){sv2=document.createElementNS('http://www.w3.org/2000/svg','svg');sv2.style.cssText='position:absolute;inset:0;width:100%;height:100%';wrap.insertBefore(sv2,wrap.firstChild);pl2=player(sv2,key,{period});pl2.onPhase=phase;GD.player=pl2}
-    return;
-  }
-  if(pl2){pl2.stop();sv2.remove()}
-  pl.setView&&pl.setView(35);pl.onPhase=phase;
-  GD.player=pl;
+  const e=EX[key];
+  if(!e){const tx=txFor(key);wrap.innerHTML=`<div class="card" style="text-align:center"><div class="exph">${ic('strength',56)}</div>${tx?`<div class="tag warn">${tx.m||''}</div>`:''}<div class="hint">Для этого упражнения нет видео: следуй шагам ниже.</div></div>`;return}
+  wrap.innerHTML=videoBlock(key)+`<div class="hint gphase">${e.phases.join(' · ')}</div>`;
+  bindVideo(wrap);
 }
 function stepLabel(g,steps){
   const s=steps[g.i];if(!s)return '';const D=guideDay(g);
@@ -169,11 +146,9 @@ function gWork(g,D,steps,s){
    ${unk?`<div class="hint" style="margin:4px 0 8px">Не знаю твой стартовый вес. Подбери такой, чтобы закончить с запасом — дальше я запомню.</div>`:''}
    <button class="btn xl" id="gdone">Сделал</button>
    ${unk?'':'<div style="text-align:center;margin-top:8px"><a href="#" id="gedit" class="lnk">Изменить вес или повторы</a></div>'}`}
-   ${!warm?videoBlock(k,true):''}
    ${(!ex&&!warm&&txFor(k))?`<details class="card" open><summary>Как делать правильно</summary><ol style="padding-left:20px;margin:8px 0">${txFor(k).s.map(x=>`<li>${x}</li>`).join('')}</ol></details>`:''}
    ${ex&&!warm?`<details class="card"><summary>Как делать правильно</summary><ol style="padding-left:20px;margin:8px 0">${ex.steps.map(x=>`<li>${x}</li>`).join('')}</ol><div>${ex.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}</div></details>`:''}
    <div style="text-align:center;margin-top:10px"><a href="#" id="gskip" class="lnk">Пропустить упражнение</a></div>`;
-  bindVideo($('#gbody'));
   const cur=g.cur,gb=$('#gbig');
   const ge=$('#gedit');if(ge)ge.onclick=ev=>{ev.preventDefault();$('#gst').style.display='grid';ge.remove()};
   document.querySelectorAll('.gsteppers [data-d]').forEach(b=>b.onclick=()=>{

@@ -30,19 +30,15 @@ const BASE=process.env.BASE||'http://localhost:8123';const OUT='publish/screens'
   await pg.evaluate(()=>{startGuide(S.plan.prog.id,0)});await pg.waitForTimeout(800);await pg.click('#gstart');
   for(let i=0;i<8;i++){const t=await pg.$eval('#gbody h1',x=>x.textContent).catch(()=>'');if(/присед/i.test(t)&&!(await pg.$('.tag.warn')))break;
     if(await pg.$('#gdone')){await pg.click('#gdone');await pg.waitForTimeout(120)}if(await pg.$('#gnext')){await pg.click('#gnext');await pg.waitForTimeout(120)}}
-  await pg.waitForSelector('#gstage canvas',{timeout:60000}).catch(()=>{});
-  await pg.waitForTimeout(2500);
-  await pg.evaluate(()=>{if(GD.player){GD.player.setView&&GD.player.setView(35);GD.player.t=1.4;}});
-  await shot('2-guide',1200);
+  await pg.waitForSelector('#gstage .vplay',{timeout:20000}).catch(()=>{});
+  await shot('2-guide',900);
   await pg.click('#gexit');await pg.waitForTimeout(400);
   // 3. Техника в 3D
   await pg.evaluate(()=>{S.screen=null;S.g=null;S.tab='tech';render()});
-  await pg.waitForFunction(()=>document.querySelectorAll('[data-th] img').length>=10,null,{timeout:90000}).catch(()=>{});
   await shot('3-technique',800);
   // 4. Упражнение в 3D
-  await pg.evaluate(()=>{S.tab='plan';S.ex='squat';render()});await pg.waitForSelector('#figwrap canvas',{timeout:60000}).catch(()=>{});await pg.waitForTimeout(2500);
-  await pg.evaluate(()=>{if(activePlayer){activePlayer.setView&&activePlayer.setView(35);activePlayer.t=1.5}});
-  await shot('4-exercise',1200);
+  await pg.evaluate(()=>{S.tab='plan';S.ex='squat';render()});await pg.waitForSelector('.vplay',{timeout:20000}).catch(()=>{});
+  await shot('4-exercise',900);
   // 5. Питание
   await pg.evaluate(()=>{S.ex=null;S.tab='food';render()});await shot('5-nutrition');
   // 6. Прогресс

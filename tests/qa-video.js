@@ -28,10 +28,13 @@ const BASE=process.env.BASE||'http://localhost:8123';
   ok('без ролика блок не показывается, страница работает',none);
   console.log('Тренировка с гидом');
   await pg.evaluate(()=>{S.ex=null;S.log={};S.done={};store.set('safety',true);startGuide('b-fb3',0)});await pg.waitForTimeout(200);
+  ok('на обзоре тренировки сразу виден плеер первого упражнения',await pg.evaluate(()=>!!document.querySelector('#gstage .vid .vplay')));
   await pg.click('#gstart');await pg.waitForTimeout(150);
-  let found=false;for(let i=0;i<8&&!found;i++){found=await pg.evaluate(()=>!!document.querySelector('#gbody .vid'));if(!found){if(await pg.$('#gdone')){await pg.click('#gdone');await pg.waitForTimeout(100)}if(await pg.$('#gnext')){await pg.click('#gnext');await pg.waitForTimeout(100)}}}
-  ok('на рабочем подходе есть компактный блок видео',found&&await pg.evaluate(()=>!!document.querySelector('#gbody .vid.compact')));
-  ok('на разминке видео нет',await (async()=>{await pg.evaluate(()=>{S.screen=null;S.g=null;startGuide('b-fb3',0)});await pg.waitForTimeout(150);await pg.click('#gstart');await pg.waitForTimeout(150);const warm=await pg.evaluate(()=>/Разминка/.test(document.querySelector('#gbody').innerText));const v=await pg.evaluate(()=>!!document.querySelector('#gbody .vid'));return !warm||!v})());
+  ok('на рабочем подходе видео над подсказками и вместо анимации',await pg.evaluate(()=>!!document.querySelector('#gstage .vid .vplay')&&!document.querySelector('#gstage canvas,#gstage svg.fig')));
+  ok('видео меняется при смене упражнения',await (async()=>{const first=await pg.evaluate(()=>document.querySelector('#gstage .vid').dataset.vid);
+    for(let i=0;i<30;i++){const id=await pg.evaluate(()=>{const v=document.querySelector('#gstage .vid');return v&&v.dataset.vid});if(id&&id!==first)return true;
+      if(await pg.$('#gdone')){await pg.click('#gdone');await pg.waitForTimeout(80)}else if(await pg.$('#gnext')){await pg.click('#gnext');await pg.waitForTimeout(80)}else await pg.waitForTimeout(40)}return false})());
+  ok('нет загрузки скриптов 3D',await pg.evaluate(()=>!document.querySelector('script[src*="three"],script[src*="anim3d"]')&&typeof player3d==='undefined'&&typeof makeFigure==='undefined'));
   ok('нет ошибок страницы',errs.length===0,errs.slice(0,2).join('|'));
   console.log('\nИтого:',pass,'успешно,',fail,'ошибок');
   await b.close();process.exit(fail?1:0);

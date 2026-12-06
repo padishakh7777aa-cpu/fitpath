@@ -39,7 +39,7 @@
       rs();addEventListener('resize',rs);
       document.addEventListener('visibilitychange',()=>{on=!document.hidden;if(on)requestAnimationFrame(loop)});
       function loop(now){if(!on)return;requestAnimationFrame(loop);
-        // на тренировке и в 3D экономим батарею: фон не рисуем
+        // на тренировке и на экране упражнения (там играет видео) экономим батарею: фон не рисуем
         if(typeof S!=='undefined'&&(S.screen==='guide'||S.ex))return;
         if((frame++)&1)return; // около 30 кадров в секунду
         cx+=(mx-cx)*.08;cy+=(my-cy)*.08;gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,now/1000);gl.uniform2f(um,cx,cy);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}

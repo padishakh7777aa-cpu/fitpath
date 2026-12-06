@@ -1,15 +1,4 @@
-const APP_VERSION='4.4.0';
-// ---- ленивая загрузка 3D (three.js, персонаж): подгружается в фоне после первого экрана ----
-const ASSET_Q=(()=>{try{const s=document.currentScript&&document.currentScript.src||'';return s.includes('?')?'?'+s.split('?')[1]:''}catch(e){return ''}})();
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
-let _p3d=null;
-function load3D(){
-  if(window.__no3d)return Promise.reject(new Error('3d disabled'));
-  if(window.THREE&&typeof makeRenderer==='function')return Promise.resolve();
-  if(!_p3d)_p3d=(async()=>{for(const f of ['vendor/three-bundle.js','anim3d.js','anim3d_mx.js'])await loadScript(f+ASSET_Q)})().catch(e=>{_p3d=null;throw e});
-  return _p3d;
-}
-if(typeof has3D==='undefined')var has3D=()=>false;
+const APP_VERSION='5.0.0';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#09090b');tg.setBackgroundColor&&tg.setBackgroundColor('#09090b');}catch(e){}}
 const hap=t=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
@@ -43,8 +32,6 @@ function cloudSync(){
 const localISO=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
 const today=()=>localISO(new Date());
 const S={plan:store.get('plan',null),level:store.get('level',null),tab:'plan',ex:null,prof:store.get('prof',{sex:'m',age:25,w:75,h:178,act:1.55,goal:'mass'}),age18:false,done:store.get('done',{}),log:store.get('log',{}),view:35,prog:store.get('prog',null),sess:store.get('sess',null),g:store.get('gsess',null),snd:store.get('snd',true),screen:null,more:'tools'};
-let activePlayer=null;
-const stopPlayer=()=>{if(activePlayer){activePlayer.stop();activePlayer=null}};
 const quoteOfDay=()=>QUOTES[Math.floor(Date.now()/864e5)%QUOTES.length];
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')}catch(_){}setTimeout(()=>e.remove(),1800)}
 
@@ -65,7 +52,7 @@ function renderNav(){
 
 function render(){
   if(S.screen!=='guide'&&typeof guideCleanup==='function')guideCleanup();
-  stopPlayer();if(S._tick){clearInterval(S._tick);S._tick=null}
+  if(S._tick){clearInterval(S._tick);S._tick=null}
   renderNav();
   const v=$('#view');
   window.scrollTo(0,0);
@@ -99,29 +86,10 @@ function streak(){let n=0,d=new Date();if(!S.done[today()])d.setDate(d.getDate()
 
 /* ---------- Техника ---------- */
 function techScreen(){
-  return `<h1>Техника в 3D</h1><p class="hint">Крути атлета пальцем, смотри движение со всех сторон. Подсвечиваются работающие мышцы.</p>
-  <div class="exlist">${Object.keys(EX).map(k=>`<div class="card click" data-ex="${k}"><div class="th" data-th="${k}" style="min-height:80px"></div><b>${EX[k].name}</b><div class="hint">${EX[k].muscles}</div></div>`).join('')}</div>`;
+  return `<h1>Техника упражнений</h1><p class="hint">У каждого упражнения есть видео с разбором техники, шаги и частые ошибки.</p>
+  <div class="exlist">${Object.keys(EX).map(k=>`<div class="card click row sb" data-ex="${k}"><div><b>${EX[k].name}</b><div class="hint">${EX[k].muscles}</div></div><span class="chev" aria-hidden="true">›</span></div>`).join('')}</div>`;
 }
 function bindTech(){
-  const els=[...document.querySelectorAll('[data-th]')];
-  const fill=(e,url)=>{const im=new Image();im.src=url;e.innerHTML='';e.appendChild(im)};
-  const svgThumb=(e,k)=>{const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');e.innerHTML='';e.appendChild(sv);const f=makeFigure(sv);f.draw(k==='plank'?0:0.5,k)};
-  // сразу лёгкие 2D-превью, потом заменяем 3D-картинками, когда движок догрузится
-  els.forEach(e=>{try{svgThumb(e,e.dataset.th)}catch(err){}});
-  (async()=>{
-    let ok=false;
-    try{await load3D();ok=has3D();if(ok&&MX.ready)await MX.ready}catch(err){ok=false}
-    if(!ok)return;
-    for(const e of els){
-      if(!document.body.contains(e))return; // ушли с экрана
-      const k=e.dataset.th;
-      try{
-        if(typeof mxHas==='function'&&mxHas(k)){try{fill(e,await thumbMx(k,MUS[k]));await new Promise(r=>setTimeout(r,16));continue}catch(err){console.warn('thumbMx',err)}}
-        fill(e,thumb3d(k,MUS[k]));
-      }catch(err){}
-      await new Promise(r=>setTimeout(r,16));
-    }
-  })();
   document.querySelectorAll('[data-ex]').forEach(c=>c.onclick=()=>{hap();S.ex=c.dataset.ex;render()});
 }
 function logHtml(k){
@@ -141,9 +109,7 @@ function exScreen(k){
   const mus={legs:'Ноги',glutes:'Ягодицы',back:'Спина',chest:'Грудь',shoulders:'Плечи',arms:'Руки',abs:'Пресс'};
   return `<button class="back" id="back">‹ Назад</button><h1>${e.name}</h1><div>${(MUS[k]||[]).map(m=>`<span class="tag warn">${mus[m]}</span>`).join('')}<span class="hint">${e.muscles}</span></div>
   ${videoBlock(k)}
-  <div class="stage3" id="figwrap"><div class="phase" id="ph">${e.phases[0]}</div><div class="reps" id="rp">Повтор 1</div><div class="hintdrag">покрути пальцем</div></div>
-  <div class="views" id="views"><button data-v="0">Сбоку</button><button data-v="35" class="on">3/4</button><button data-v="90">Спереди</button><button data-v="spin">⟳ Вращать</button></div>
-  <div class="ctrl"><button class="btn ghost small" id="pp">Пауза</button><button class="btn ghost small" id="sp">Медленно</button></div>
+  <h2>Движение</h2><div class="card"><ul class="clean">${e.phases.map(p=>`<li>${p}</li>`).join('')}</ul></div>
   <h2>Как делать</h2><div class="card"><ol style="padding-left:20px;margin:0">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
   <div class="card"><b>Темп:</b> ${e.tempo}</div>
   <details class="card"><summary>Подробнее: ошибки, рычаги, травмы</summary><h2>Частые ошибки</h2>${e.mistakes.map(m=>`<span class="tag bad">${m}</span>`).join('')}${mechHtml(k)}</details>${logHtml(k)}`;
@@ -151,46 +117,6 @@ function exScreen(k){
 function bindEx(k){
   const e=EX[k];bindVideo();
   $('#back').onclick=()=>{S.ex=null;render()};
-  const wrap=$('#figwrap');let pl=null,pl2=null,sv2=null;
-  const period=k==='plank'?5:3.6;
-  const wire=()=>{
-    activePlayer=pl;
-    pl.onPhase=ph=>{$('#ph').textContent=e.phases[ph]};
-    pl.onRep=n=>{$('#rp').textContent='Повтор '+(n+1)};
-    $('#pp').onclick=function(){pl.paused=!pl.paused;this.textContent=pl.paused?'Продолжить':'Пауза';hap()};
-    $('#sp').onclick=function(){pl.speed=pl.speed===1?0.4:1;this.textContent=pl.speed===1?'Медленно':'Обычная';hap()};
-  };
-  // мгновенная 2D-анимация: показывается, пока 3D догружается (или если 3D недоступно)
-  const show2D=()=>{
-    if(pl2||S.ex!==k)return;
-    sv2=document.createElementNS('http://www.w3.org/2000/svg','svg');sv2.style.cssText='position:absolute;inset:0;width:100%;height:100%';
-    wrap.insertBefore(sv2,wrap.firstChild);pl2=player(sv2,k,{period});pl=pl2;window.__pl=pl;$('#views').style.display='none';wire();
-  };
-  const swapTo=p=>{
-    if(S.ex!==k){p.stop();return}
-    if(pl2){pl2.stop();sv2.remove();pl2=null;sv2=null}
-    $('#views').style.display='';pl=p;window.__pl=pl;pl.setView&&pl.setView(35);wire();
-  };
-  const try3D=async()=>{
-    try{if(typeof MX!=='undefined'&&MX.ready)await MX.ready}catch(err){}
-    if(S.ex!==k)return;
-    if(has3D()){
-      try{if(typeof mxHas==='function'&&mxHas(k)){swapTo(await playerMx(wrap,k,{period,mus:MUS[k]}));return}}catch(err){console.warn('mx fail',err)}
-      try{swapTo(player3d(wrap,k,{mus:MUS[k],period}));return}catch(err){}
-    }
-    show2D();
-  };
-  if(window.THREE&&typeof player3d==='function'){
-    const ld=document.createElement('div');ld.className='hintdrag';ld.style.top='45%';ld.style.fontSize='13px';ld.textContent='Загружаю…';wrap.appendChild(ld);
-    try3D().finally(()=>ld.remove());
-  }else{
-    show2D();
-    load3D().then(try3D,()=>{});
-  }
-  document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{hap();
-    document.querySelectorAll('#views button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-    if(!pl)return;if(b.dataset.v==='spin'){pl.spin=!pl.spin}else{pl.setView(+b.dataset.v)}
-    if(b.dataset.v==='spin'&&!pl.spin)b.classList.remove('on')});
   $('#lsave').onclick=()=>{
     const w=parseFloat($('#lw').value),r=parseInt($('#lr').value);
     if(!(w>=0)||!(r>0)){toast('Введи вес и повторы');return}
@@ -311,12 +237,6 @@ function healthScreen(){
 }
 function bindHealth(){const b=$('#age');if(b)b.onclick=()=>{S.age18=true;render()}}
 
-// восстановление 3D после «усыпления» видеоконтекста (сворачивание приложения)
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'||!window.__ctxLost)return;
-  window.__ctxLost=false;
-  try{if(S.screen==='guide'&&S.g){if(typeof GD!=='undefined'){GD.key=null}updateGuide()}else if(S.ex||S.tab==='tech'){render()}}catch(e){}
-});
 // родная кнопка «Назад» Telegram
 function goBack(){
   if(!S.level||(S.cq&&S.cq.show)){const c=S.cq;if(c&&c.welcomed&&!c.phase&&c.i>0){c.i--;c.last=null;render()}else if(c&&c.welcomed&&!c.phase){c.welcomed=false;render()}return}
@@ -348,6 +268,5 @@ window.addEventListener('unhandledrejection',ev=>{try{console.warn('unhandled',e
 render();cloudSync();
 // кэш для быстрых повторных запусков (где поддерживается)
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-// фоновая подгрузка 3D после первого экрана (если нет режима экономии трафика)
-setTimeout(()=>{try{if(!(navigator.connection&&navigator.connection.saveData))load3D().catch(()=>{})}catch(e){}},900);
+// убираем заставку
 setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),1100)}},(()=>{try{if(localStorage.getItem('fp_seen')){return 650}localStorage.setItem('fp_seen','1')}catch(e){}return 1500})());
