@@ -60,18 +60,18 @@ function ftSummary(id){
 /* ---------- Экран ---------- */
 function minBars(){
   const sd=doneInWeek(weekStart(Date.now())),ce=cardioWeekEq(),sp=Math.min(100,Math.round(sd/2*100)),cp=Math.min(100,Math.round(ce/150*100));
-  return `<div class="lvlrow"><span>🏋️ Силовые дни</span><b>${sd} из 2</b><div class="bar"><i style="width:${sp}%"></i></div></div>
-   <div class="lvlrow"><span>🫀 Активность (мин. умеренной)</span><b>${ce} из 150</b><div class="bar"><i style="width:${cp}%"></i></div></div>`;
+  return `<div class="lvlrow"><span>Силовые дни</span><b>${sd} из 2</b><div class="bar"><i style="width:${sp}%"></i></div></div>
+   <div class="lvlrow"><span>Активность, минут</span><b>${ce} из 150</b><div class="bar"><i style="width:${cp}%"></i></div></div>`;
 }
 function fitCard(){ // компактная карточка для главного экрана
-  return `<div class="card click" data-go="fit"><div class="row sb"><b>🌍 Минимум для здоровья</b><span class="hint">открыть</span></div>${minBars()}</div>`;
+  return `<div class="card click" data-go="fit"><div class="row sb"><b>Минимум для здоровья</b><span class="hint">открыть</span></div>${minBars()}</div>`;
 }
 function fitScreen(){
   const cw=S.cw;
   const timer=cw?`<div class="card cta" id="cwbox" style="text-align:center"><div class="hint" id="cwname"></div><div id="cwtime" style="font-size:44px;font-weight:800"></div><div class="hint" id="cwnext"></div><button class="btn ghost small" id="cwstop" style="margin-top:8px">Завершить и записать</button></div>`:'';
   return `<h1>Моя форма</h1>
   <p class="hint">Приложение развивает силу, мышцы, выносливость и баланс, а не только вес на штанге.</p>
-  <div class="card"><b>🌍 Минимум для здоровья на этой неделе</b>${minBars()}<div class="hint" style="margin-top:6px">По рекомендациям ВОЗ. Интенсивные минуты идут за двойные.</div></div>
+  <div class="card"><b>Минимум для здоровья на этой неделе</b>${minBars()}<div class="hint" style="margin-top:6px">По рекомендациям ВОЗ. Интенсивные минуты идут за двойные.</div></div>
   ${timer}
   <h2>Кардио</h2>
   ${cw?'':Object.entries(FPRESETS).map(([id,p])=>`<div class="card click row" data-cw="${id}" style="gap:14px"><div style="font-size:28px">${p.ico}</div><div><b>${p.n}</b><div class="hint">${p.d}</div></div></div>`).join('')}

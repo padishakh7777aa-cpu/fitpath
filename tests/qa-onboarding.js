@@ -1,0 +1,84 @@
+/* Знакомство и личный план: проходим диалог кликами и проверяем сборку плана на разных профилях.
+   Запуск: node tests/qa-onboarding.js */
+const {chromium}=require('playwright');
+const BASE=process.env.BASE||'http://localhost:8123';
+(async()=>{
+  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('dialog',d=>d.accept());
+  await pg.addInitScript(()=>{window.__no3d=true;window.has3D=()=>false});
+  await pg.goto(BASE+'/index.html');await pg.waitForTimeout(1500);
+  let pass=0,fail=0;const ok=(n,c,x='')=>{c?pass++:fail++;console.log((c?'  ✔ ':'  ✘ ')+n+(x?' '+x:''))};
+  console.log('Диалог');
+  ok('новый пользователь видит приветствие, меню скрыто',await pg.evaluate(()=>!!document.querySelector('#cstart')&&document.getElementById('nav').style.display==='none'));
+  await pg.click('#cstart');
+  const click=async s=>{await pg.click(s);await pg.waitForTimeout(80)};
+  await click('[data-a="muscle"]');
+  ok('после ответа появляется реакция тренера',await pg.evaluate(()=>!!document.querySelector('.bubble')));
+  await click('[data-a="regular"]');await click('[data-a="m"]');
+  ok('шаг возраста: степпер',await pg.evaluate(()=>!!document.querySelector('[data-step="age"]')));
+  await click('[data-step="age"][data-d="5"]');await click('#cnext');
+  await click('[data-step="h"][data-d="5"]');await click('[data-step="w"][data-d="5"]');await click('#cnext');
+  await click('[data-a="gym"]');
+  // дни: снимаем всё и проверяем блокировку
+  await pg.evaluate(()=>{document.querySelectorAll('[data-wd].on').forEach(b=>b.click())});
+  ok('меньше 2 дней: «Дальше» заблокирована',await pg.evaluate(()=>document.getElementById('cnext').disabled));
+  await pg.evaluate(()=>{[1,2,4,5].forEach(d=>document.querySelector(`[data-wd="${d}"]`).click())});
+  ok('4 дня: «Дальше» доступна',await pg.evaluate(()=>!document.getElementById('cnext').disabled));
+  await click('#cnext');await click('[data-a="45"]');
+  await click('[data-m="knees"]');await click('#cnext');
+  await click('[data-a="bike"]');await click('[data-dv="good"]');await click('[data-dv="active"]');await click('#cnext');
+  await click('[data-a="motivation"]');await pg.waitForTimeout(3300);
+  ok('показан готовый план',await pg.evaluate(()=>!!document.querySelector('#cfinish')&&!!document.querySelector('.wstrip')));
+  const plan=await pg.evaluate(()=>S.plan);
+  ok('план: 4 силовых дня, программа верх/низ',plan.prog.freq===4&&plan.prog.id==='u-a-ul4',plan.prog.id);
+  ok('колени: нет приседа, выпадов и разгибаний ног',!JSON.stringify(plan.prog.days).match(/"id":"(squat|lunge|legext)"/));
+  await click('#cfinish');
+  ok('главный экран по плану: сегодня и неделя',await pg.evaluate(()=>/сегодня/i.test(document.body.innerText)&&!!document.querySelector('.wstrip')));
+  ok('меню видно, план сохранён',await pg.evaluate(()=>document.getElementById('nav').style.display==='flex'&&!!store.get('plan',null)&&S.prof.set===true));
+  console.log('Сборка плана на профилях');
+  const r=await pg.evaluate(()=>{
+    const base={name:'Тест',goal:'fat',exp:'none',sex:'f',age:25,h:165,w:65,place:'gym',days:[1,3,5],mins:45,limits:[],cardio:'walk',sleep:'mid',job:'sit',barrier:'time'};
+    const o={};const P=(ch)=>buildPlan({...base,...ch});
+    const mins=p=>p.prog.days.map(d=>dayMinutes(d));const types=p=>Object.values(p.sched).map(s=>s.type);
+    const inv=p=>{const sd=Object.keys(p.sched).filter(k=>p.sched[k].type==='strength').map(Number);return sd.every(d=>p.a.days.includes(d))&&p.sched[sd[0]].dayIdx===0&&sd.map(k=>p.sched[k].dayIdx).every((x,i)=>x===i)&&types(p).filter(t=>t==='cardio').length>=2&&Object.values(p.sched).length===7};
+    const a=P({});o.novice=[a.prog.id,a.prog.freq,mins(a).every(m=>m<=45),inv(a),a.cardio.count];
+    const h=P({place:'home'});o.home=[h.prog.id,h.prog.days.every(d=>d.ex.length>=3),inv(h)];
+    const k=P({limits:['back']});o.back=k.prog.id;
+    const ol=P({age:45});o.age=ol.prog.id;
+    const br=P({exp:'break'});o.brk=[br.prog.id,br.after&&br.after.id];
+    const brLate=P({exp:'break'});brLate.created=Date.now()-6*7*864e5;S.plan=brLate;o.brkLate=planProg().id;S.plan=null;
+    o.reg=[P({exp:'regular',days:[1,2,4,5,6]}).prog.id,P({exp:'regular',days:[1,2,4,5]}).prog.id,P({exp:'regular',days:[1,3,5]}).prog.id,P({exp:'regular',days:[2,5]}).prog.id];
+    const t20=P({mins:20});o.t20=[mins(t20).every(m=>m<=20),t20.prog.days.every(d=>d.ex.length>=3)];
+    const two=P({days:[2,6]});o.two=[two.prog.freq,two.cardio.count,inv(two)];
+    const kn=P({limits:['knees'],exp:'regular',days:[1,3,5]});o.knees=!JSON.stringify(kn.prog.days).match(/"id":"(squat|lunge|legext)"/);
+    const sh=P({limits:['shoulders'],exp:'regular',days:[1,2,4,5]});o.shoulders=!JSON.stringify(sh.prog.days).match(/"id":"(ohp|dips)"/);
+    const he=P({limits:['heart']});o.heart=[cardioFor(he.a,8).hiit===null,he.reasons.some(x=>/врач/.test(x.t))];
+    o.hiitOk=cardioFor(P({exp:'regular',age:25}).a,6).hiit!==null&&cardioFor(P({}).a,2).hiit===null;
+    o.goalMap=[P({goal:'fat'}).goalKey,P({goal:'muscle'}).goalKey,P({goal:'tone'}).goalKey];
+    o.kcal=(()=>{applyPlan(a);return calcNutrition(S.prof).kcal})();
+    o.reasons=a.reasons.every(x=>x.t&&x.t.length>10)&&a.reasons.some(x=>x.src);
+    o.cleanName=[cleanName('"><img src=x onerror=alert(1)>'),cleanName('Анна-Мария')];
+    return o});
+  ok('новичок: всё тело 3×, ≤45 мин, кардио ≥2, инварианты недели',r.novice[0]==='u-b-fb3'&&r.novice[1]===3&&r.novice[2]&&r.novice[3]&&r.novice[4]>=2,JSON.stringify(r.novice));
+  ok('дом без инвентаря',r.home[0]==='u-x-home3'&&r.home[1]&&r.home[2],JSON.stringify(r.home));
+  ok('спина → щадящая программа',r.back==='u-x-back');ok('45 лет → 40+',r.age==='u-x-40');
+  ok('после перерыва: мягкий вход, затем обычный план',r.brk[0]==='u-x-return'&&r.brk[1]==='u-b-fb3'&&r.brkLate==='u-b-fb3',JSON.stringify([r.brk,r.brkLate]));
+  ok('опытный: 5→PPL верх/низ+акцент, 4→верх/низ, 3→всё тело, 2→поддержание',JSON.stringify(r.reg)==='["u-p-ul5","u-a-ul4","u-a-fb3","u-p-fb2"]',JSON.stringify(r.reg));
+  ok('20 минут: каждая тренировка укладывается, минимум 3 упражнения',r.t20[0]&&r.t20[1],JSON.stringify(r.t20));
+  ok('2 дня: 2 силовые, кардио добавлено в дни отдыха',r.two[0]===2&&r.two[1]>=2&&r.two[2],JSON.stringify(r.two));
+  ok('колени и плечи: опасные упражнения убраны',r.knees&&r.shoulders);ok('сердце: без интервалов и с советом врача',r.heart[0]&&r.heart[1]);
+  ok('интервалы только с 5-й недели и без ограничений',r.hiitOk);ok('цели → питание',JSON.stringify(r.goalMap)==='["cut","mass","keep"]');
+  ok('калории рассчитаны разумно',r.kcal>1200&&r.kcal<4500,String(r.kcal));ok('у плана есть причины и источники',r.reasons);
+  ok('имя из Telegram очищается от разметки',r.cleanName[0]==='imgsrcxonerroralert1'.slice(0,0)||!/[<>"=]/.test(r.cleanName[0]),r.cleanName[0]);
+  console.log('Неделя по дням');
+  const w=await pg.evaluate(()=>{
+    S.plan=buildPlan({name:'Тест',goal:'fat',exp:'none',sex:'f',age:25,h:165,w:65,place:'gym',days:[1,3,5],mins:45,limits:[],cardio:'walk',sleep:'mid',job:'sit',barrier:'time'});S.level='beginner';S.cq=null;S.tab='plan';S.screen=null;S.done={};store.set('cardio',[]);
+    const o={};
+    for(const d of [1,2,3,4,5,6,7]){weekdayNow=()=>d;S.g=null;render();o[d]=[!!document.querySelector('#gstartnow'),!!document.querySelector('[data-cardio]'),/восстановлен/i.test(document.body.innerText)]}
+    weekdayNow=()=>2;render();o.catch=/наверстать/i.test(document.body.innerText);
+    weekdayNow=()=>4;S.done={};render();o.catch2=/наверстать/i.test(document.body.innerText);
+    return o});
+  ok('пн/ср/пт: кнопка силовой',w[1][0]&&w[3][0]&&w[5][0]);ok('вт/сб: кардио (лёгкая ходьба в дни отдыха)',(w[2][1]||w[4][1]||w[6][1]||w[7][1]));
+  ok('пропущенная тренировка предлагается к наверстыванию',w.catch2===true,JSON.stringify([w.catch,w.catch2]));
+  console.log('\nИтого:',pass,'успешно,',fail,'ошибок; ошибок страницы:',errs.length);errs.slice(0,5).forEach(x=>console.log(' -',x));
+  await b.close();process.exit(fail||errs.length?1:0);
+})();

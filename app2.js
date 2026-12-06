@@ -1,10 +1,10 @@
 /* ===== Библиотека программ, режим тренировки, механика, биохакинг, инструменты ===== */
-const progById=id=>PROGS.find(p=>p.id===id);
+const progById=id=>PROGS.find(p=>p.id===id)||(S.plan&&[S.plan.prog,S.plan.after].filter(Boolean).find(p=>p.id===id))||null;
 const fmtRest=s=>s>=60?(s%60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:`${s/60} мин`):`${s} сек`;
 const exKey=id=>id.startsWith('text:')?id.slice(5):id;
 const exName=id=>id.startsWith('text:')?id.slice(5):lbl(id);
 const hasAnim=id=>!id.startsWith('text:')&&EX[id];
-function curProg(){let p=progById(S.prog);if(!p||false){p=PROGS.find(x=>x.lvl===S.level)||PROGS[0]}return p}
+function curProg(){if(S.plan&&typeof planProg==='function'){const pp=planProg();if(pp)return pp}let p=progById(S.prog);if(!p||false){p=PROGS.find(x=>x.lvl===S.level)||PROGS[0]}return p}
 const lastW=k=>{const a=S.log[k];return a&&a.length?a[a.length-1].w:''};
 
 /* ---------- План ---------- */
@@ -30,7 +30,7 @@ function greeting(){
   const h=new Date().getHours(),n=(()=>{try{return tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name||''}catch(e){return ''}})();
   return (h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер')+(n?', '+n:'')+'!';
 }
-function planScreen(){
+function legacyPlanScreen(){
   if(S.progPick)return progLibrary();
   const P=curProg(),nd=nextDayIdx(P),D=P.days[nd],doneToday=!!S.done[today()],target=P.freq,wc=Math.min(doneInWeek(weekStart(Date.now())),target),ws=weeklyStreak(),q=quoteOfDay(),w=weekInfo(P);
   const dots=[...Array(target)].map((_,i)=>`<span style="opacity:${i<wc?1:.28}">●</span>`).join('');
@@ -71,7 +71,7 @@ function progLibrary(){
    `<h2>Особые случаи</h2><p class="hint">Дом без инвентаря, возвращение после перерыва, спина, возраст 40+.</p>`+PROGS.filter(p=>p.special).map(p=>card(p).replace('<b>'+p.name+'</b>','<b>'+p.name+'</b> <span class="tag">'+p.special+'</span>')).join('')+
    `<div class="card"><b>Женщинам</b><div class="hint">Отдельной программы не нужно: в метаанализе (Roberts 2020) относительный рост мышц и силы ног у женщин и мужчин был сходным. Фаза менструального цикла, по обзору 2023 года, не влияла на силу и результат тренировок. Выбирай любой курс по своему уровню и цели.</div></div>`;
 }
-function bindPlan(){
+function bindPlanLegacy(){
   document.querySelectorAll('[data-ex]').forEach(a=>a.onclick=e=>{e.preventDefault();hap();S.ex=a.dataset.ex;render()});
   document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{hap();S.tab=c.dataset.go;render()});
   bindAdapt();
@@ -157,7 +157,7 @@ function finishSession(){
 }
 function summaryScreen(){
   const s=S.summary;if(!s.ach)s.ach=newAchievements();
-  return `<div class="hero"><div class="q">Lightweight, baby!</div><div class="tr">${s.name} выполнена</div></div>
+  return `<div class="hero"><div class="q">Тренировка выполнена</div><div class="tr">${s.name}</div></div>
   <div class="stats"><div><b>${s.sets}</b><span>${plural(s.sets,['подход','подхода','подходов'])}</span></div><div><b>${(s.tonnage/1000).toFixed(1)} т</b><span>тоннаж</span></div><div><b>${s.mins}'</b><span>минут</span></div></div>
   ${(s.prs||[]).map(prCard).join('')}
   ${s.ach.length?`<h2>🏆 Новые достижения</h2>${s.ach.map(a=>`<div class="card" style="border-color:var(--accent)"><div class="row"><div style="font-size:34px">${a.ico}</div><div><b>${a.t}</b><div class="hint">${a.d}</div></div></div></div>`).join('')}`:''}
@@ -324,7 +324,7 @@ function bindProg(){
 
 const plural=(n,f)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?f[2]:m===1?f[0]:m>=2&&m<=4?f[1]:f[2]};
 function shareSummary(){
-  const s=S.summary,txt=`💪 ${s.name}: ${s.sets} ${plural(s.sets,['подход','подхода','подходов'])}, ${(s.tonnage/1000).toFixed(1)} т тоннажа за ${s.mins} мин. ${(s.prs||[]).length?'Новый рекорд: '+s.prs.map(p=>p.name+' '+p.w+' кг × '+p.r).join(', ')+'. ':''}${weeklyStreak().n>1?'Серия: '+weeklyStreak().n+' нед. ':''}Lightweight, baby! Тренируюсь в LIGHTWEIGHT.`;
+  const s=S.summary,txt=`💪 ${s.name}: ${s.sets} ${plural(s.sets,['подход','подхода','подходов'])}, ${(s.tonnage/1000).toFixed(1)} т тоннажа за ${s.mins} мин. ${(s.prs||[]).length?'Новый рекорд: '+s.prs.map(p=>p.name+' '+p.w+' кг × '+p.r).join(', ')+'. ':''}${weeklyStreak().n>1?'Серия: '+weeklyStreak().n+' нед. ':''}Тренируюсь в FORMA.`;
   const url='https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0].split('?')[0])+'&text='+encodeURIComponent(txt);
   try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);return}}catch(e){}
   window.open(url,'_blank');
@@ -464,15 +464,14 @@ function bindMore(){
     S.tab=id;render()});
   const cs2=$('#chalsend');if(cs2)cs2.onclick=()=>{hap('medium');sendChallenge()};
   const f=$('#freeopen');if(f)f.onclick=()=>{hap('medium');startFree()};
-  const iv=$('#invite');if(iv)iv.onclick=()=>{hap();const url='https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0].split('?')[0])+'&text='+encodeURIComponent('Тренируюсь в LIGHTWEIGHT: приложение само ведёт по тренировке, подсказывает вес и отдых. Попробуй!');
+  const iv=$('#invite');if(iv)iv.onclick=()=>{hap();const url='https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0].split('?')[0])+'&text='+encodeURIComponent('Тренируюсь в FORMA: приложение само ведёт по тренировке, подсказывает вес и отдых. Попробуй!');
     try{if(tg&&tg.openTelegramLink){tg.openTelegramLink(url);return}}catch(e){}window.open(url,'_blank')};
 }
 
 /* ---------- О приложении, данные, условия ---------- */
 function aboutScreen(){
   return `<h1>О приложении</h1>
-  <div class="card"><b>LIGHTWEIGHT</b> · версия ${APP_VERSION}<div class="hint">Тренировки с гидом, 3D-техника, питание и прогресс в Telegram.</div>
-   <div class="hint" style="margin-top:6px">Неофициальный проект в духе легенды бодибилдинга. Не связан с Ронни Коулманом и не одобрен им.</div></div>
+  <div class="card"><b>FORMA</b> · версия ${APP_VERSION}<div class="hint">Тренировки с гидом, 3D-техника, питание и прогресс в Telegram.</div></div>
   <details class="card"><summary>Зачем в приложении игровые элементы</summary><p class="hint" style="color:var(--text)">Метаанализ 2021 года (16 исследований): игровые приложения умеренно повышали физическую активность (SMD 0,34), уровень доказательств умеренный, исследования в основном на здоровых людях. Отдельно серии и награды как причина эффекта не изучены, поэтому приложение награждает регулярность и прогресс, а не объём, и прощает один пропуск недели.</p>${srcList(['gamif2021'])}</details>
   ${langSwitch()}
   <div class="card legal"><b>Здоровье и безопасность</b>
@@ -495,7 +494,7 @@ function bindAbout(){
   document.querySelectorAll('#langseg button').forEach(b=>b.onclick=()=>{hap();setLang(b.dataset.l)});
   const ex=$('#exp');if(ex)ex.onclick=async()=>{
     const data={};Object.keys(localStorage).filter(k=>k.startsWith('fp_')).forEach(k=>{try{data[k]=JSON.parse(localStorage.getItem(k))}catch(e){data[k]=localStorage.getItem(k)}});
-    const txt=JSON.stringify({app:'lightweight',version:APP_VERSION,exported:new Date().toISOString(),data});
+    const txt=JSON.stringify({app:'forma',version:APP_VERSION,exported:new Date().toISOString(),data});
     try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){
       const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Скопировано')}catch(_){toast('Не удалось скопировать')}t.remove()}};
   const dl=(id,name,fn)=>{const b=$(id);if(b)b.onclick=async()=>{const t=fn();if(!downloadText(name,t)){try{await navigator.clipboard.writeText(t);toast('Скопировано')}catch(e){toast('Не удалось скачать')}}else toast('Файл сохранён')}};

@@ -120,10 +120,11 @@ const PAT=[
  [/^Курс «(.+)»$/,(m,n)=>`Course "${tr(n)}"`],
  [/^В следующий раз$/,()=>'Next time'],[/^(.+) → \+([\d,]+) кг$/,(m,e,k)=>`${tr(e)} → +${k.replace(',','.')} kg`]
 ];
+const EN2={};Object.keys(EN).forEach(k=>{const k2=k.replace(/^[^\p{L}\p{N}«"(]+/u,'');if(k2&&!(k2 in EN2))EN2[k2]=EN[k].replace(/^[^\p{L}\p{N}«"(]+/u,'')});
 function tr(s){
   if(LANG!=='en'||!s)return s;
   const t=s.replace(/\s+/g,' ').trim();if(!t)return s;
-  let r=EN[t];if(r==null){for(const [re,f] of PAT){const m=t.match(re);if(m){r=f(...m);break}}}
+  let r=EN[t];if(r==null)r=EN2[t.replace(/^[^\p{L}\p{N}«"(]+/u,'')];if(r==null){for(const [re,f] of PAT){const m=t.match(re);if(m){r=f(...m);break}}}
   return r==null?s:s.replace(t,r);
 }
 function i18nNode(root){

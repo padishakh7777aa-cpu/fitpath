@@ -48,7 +48,7 @@ const questsDone=()=>store.get('quests',[]);
 function questCard(){
   const q=weekQuest(),seen=questsDone();
   if(q.done&&!seen.includes(q.wk)){store.set('quests',[...seen,q.wk]);setTimeout(()=>{try{hap('heavy')}catch(e){}toast('🎯 Квест недели выполнен!')},500)}
-  return `<div class="card quest ${q.done?'ok':''}"><div class="row sb"><b>${q.ico} Квест недели</b><span class="tag ${q.done?'ok':''}">${q.done?'выполнен':q.cur+'/'+q.goal}</span></div>
+  return `<div class="card quest ${q.done?'ok':''}"><div class="row sb"><b>Квест недели</b><span class="tag ${q.done?'ok':''}">${q.done?'выполнен':q.cur+'/'+q.goal}</span></div>
    <div style="margin-top:4px">${q.t}</div><div class="bar"><i style="width:${Math.round(q.cur/q.goal*100)}%"></i></div></div>`;
 }
 /* ---------- Рекорды ---------- */

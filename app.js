@@ -30,8 +30,8 @@ const store={get(k,d){try{const v=localStorage.getItem('fp_'+k);return v?JSON.pa
 // подтягиваем данные из облака Telegram (синхронизация между устройствами)
 function cloudSync(){
   if(!cs)return;let changed=false,pending=0;
-  const apply={log:v=>S.log=v,done:v=>S.done=v,bw:v=>S.bw=v,prof:v=>S.prof=v,prog:v=>S.prog=v,level:v=>S.level=v,onb:v=>0,quests:v=>0,ach:v=>0,cardio:v=>0,ftests:v=>0};
-  ['log','done','bw','prof','prog','level','quests','ach','cardio','ftests'].forEach(k=>{pending++;csLoad(k,cv=>{
+  const apply={log:v=>S.log=v,done:v=>S.done=v,bw:v=>S.bw=v,prof:v=>S.prof=v,prog:v=>S.prog=v,level:v=>S.level=v,plan:v=>S.plan=v,pf:v=>0,onb:v=>0,quests:v=>0,ach:v=>0,cardio:v=>0,ftests:v=>0};
+  ['log','done','bw','prof','prog','level','plan','quests','ach','cardio','ftests'].forEach(k=>{pending++;csLoad(k,cv=>{
     if(cv!=null){const lv=store.get(k,null);
       const big=['log','done','bw','quests','ach','cardio','ftests'].includes(k);
       const richer=big?(JSON.stringify(cv).length>JSON.stringify(lv||{}).length):(lv==null);
@@ -40,22 +40,23 @@ function cloudSync(){
     }else{const lv=store.get(k,null);if(lv!=null)csSave(k,lv)}
     if(--pending===0&&changed&&!S.sess&&!S.ex)render();})});
 }
-const today=()=>new Date().toISOString().slice(0,10);
-const S={level:store.get('level',null),tab:'plan',ex:null,prof:store.get('prof',{sex:'m',age:25,w:75,h:178,act:1.55,goal:'mass'}),age18:false,done:store.get('done',{}),log:store.get('log',{}),view:35,prog:store.get('prog',null),sess:store.get('sess',null),g:store.get('gsess',null),snd:store.get('snd',true),screen:null,more:'tools'};
+const localISO=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const today=()=>localISO(new Date());
+const S={plan:store.get('plan',null),level:store.get('level',null),tab:'plan',ex:null,prof:store.get('prof',{sex:'m',age:25,w:75,h:178,act:1.55,goal:'mass'}),age18:false,done:store.get('done',{}),log:store.get('log',{}),view:35,prog:store.get('prog',null),sess:store.get('sess',null),g:store.get('gsess',null),snd:store.get('snd',true),screen:null,more:'tools'};
 let activePlayer=null;
 const stopPlayer=()=>{if(activePlayer){activePlayer.stop();activePlayer=null}};
 const quoteOfDay=()=>QUOTES[Math.floor(Date.now()/864e5)%QUOTES.length];
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')}catch(_){}setTimeout(()=>e.remove(),1800)}
 
-const TABS=[['plan','🏠','Сегодня'],['food','🥗','Питание'],['prog','📈','Прогресс'],['more','☰','Ещё']];
+const TABS=[['plan','home','Сегодня'],['food','food','Питание'],['prog','prog','Прогресс'],['more','more','Ещё']];
 const SUBTABS=['tech','mech','bio','tools','sup','health','about','fit'];
 
 function renderNav(){
   const n=$('#nav');
   const cur=SUBTABS.includes(S.tab)?'more':S.tab;
-  n.innerHTML=TABS.map(([id,i,l])=>`<button data-t="${id}" class="${cur===id&&!S.ex?'on':''}"><span class="i">${i}</span>${l}</button>`).join('');
+  n.innerHTML=TABS.map(([id,i,l])=>`<button data-t="${id}" class="${cur===id&&!S.ex?'on':''}"><span class="i">${ic(i,22)}</span>${l}</button>`).join('');
   n.querySelectorAll('button').forEach(b=>b.onclick=()=>{hap();S.tab=b.dataset.t;S.ex=null;S.screen=null;S.progPick=false;render()});
-  n.style.display=(S.level&&S.screen!=='guide')?'flex':'none';
+  n.style.display=(S.level&&!(S.cq&&S.cq.show)&&S.screen!=='guide')?'flex':'none';
   const c=$('#levelChip');
   c.style.display='none';
   if(S.level)c.textContent=LEVELS[S.level].ico+' '+LEVELS[S.level].name;
@@ -68,14 +69,15 @@ function render(){
   renderNav();
   const v=$('#view');
   window.scrollTo(0,0);
-  if(!S.level){v.innerHTML=startScreen();bindStart();return}
+  if(!S.level||(S.cq&&S.cq.show)){v.innerHTML=chatScreen();bindChat();return}
   if(S.ex){v.innerHTML=exScreen(S.ex);bindEx(S.ex);return}
   if(S.screen==='onb'){v.innerHTML=onbScreen();bindOnb();return}
+  if(S.screen==='paywall'){v.innerHTML=paywallScreen();$('#payback').onclick=()=>{S.screen=null;render()};$('#paygo').onclick=()=>purchase();return}
   if(S.screen==='guide'&&S.g){v.innerHTML=guideScreen();bindGuide();return}
   if(S.screen==='session'&&S.sess){v.innerHTML=sessionScreen();bindSession();return}
   if(S.screen==='summary'&&S.summary){v.innerHTML=summaryScreen();$('#sumok').onclick=()=>{S.screen=null;S.summary=null;render()};$('#share').onclick=()=>shareSummary();return}
   const map={plan:planScreen,tech:techScreen,mech:mechScreen,bio:bioScreen,food:foodScreen,prog:progScreen,tools:toolsScreen,sup:supScreen,health:healthScreen,about:aboutScreen,fit:fitScreen,more:moreScreen};
-  v.innerHTML=(SUBTABS.includes(S.tab)?'<button class="back" id="moreback">‹ Ещё</button>':'')+map[S.tab]()+`<div class="disc">Неофициальное приложение в духе легенды бодибилдинга. Не связано с Ронни Коулманом.</div>`;
+  v.innerHTML=(SUBTABS.includes(S.tab)?'<button class="back" id="moreback">‹ Ещё</button>':'')+map[S.tab]()+`<div class="disc">FORMA — информационное приложение, не заменяет врача и тренера.</div>`;
   ({plan:bindPlan,tech:bindTech,mech:()=>{},bio:bindBio,food:bindFood,prog:bindProg,tools:bindTools,sup:()=>{},health:bindHealth,about:bindAbout,fit:bindFit,more:bindMore})[S.tab]();
   const mb=$('#moreback');if(mb)mb.onclick=()=>{S.tab='more';render()};
 }
@@ -194,7 +196,7 @@ function bindEx(k){
     const a=S.log[k]||(S.log[k]=[]);const prev=a.reduce((m,x)=>Math.max(m,x.w),0);
     a.push({d:today().slice(5),ts:Date.now(),w,r});store.set('log',S.log);hap('medium');
     $('#hist').innerHTML=histHtml(k);
-    toast(w>prev&&prev>0?'Новый рекорд! Yeah buddy!':'Light weight!');
+    toast(w>prev&&prev>0?'Новый личный рекорд':'Записано');
   };
 }
 

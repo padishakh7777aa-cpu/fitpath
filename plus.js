@@ -25,7 +25,7 @@ function recentSessions(n){
 function needLighter(){const s=recentSessions(2);return s.length===2&&s.every(x=>x.sets>=4&&x.hard/x.sets>=.4)}
 function adaptBanners(){
   const out=[],ap=activePause();
-  if(ap)out.push(`<div class="card" style="border-color:var(--accent)"><b>⏸ Пауза до ${new Date(ap.until).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</b><div class="hint">Серия не сгорит, недели на паузе не засчитываются как пропуск.</div><button class="btn ghost small" id="endpause" style="margin-top:8px">Вернуться к тренировкам</button></div>`);
+  if(ap)out.push(`<div class="card" style="border-color:var(--accent)"><b>Пауза до ${new Date(ap.until).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</b><div class="hint">Серия не сгорит, недели на паузе не засчитываются как пропуск.</div><button class="btn ghost small" id="endpause" style="margin-top:8px">Вернуться к тренировкам</button></div>`);
   else{
     const g=gapDays(),rf=returnFactor();
     if(rf<1)out.push(`<div class="warnbox"><b>С возвращением!</b> Перерыв ${g} ${plural(g,['день','дня','дней'])}. Первую тренировку начни с весов на ${Math.round((1-rf)*100)}% ниже: так мягче для суставов и техники. Это осторожная практика, строгих данных о нужном проценте нет.</div>`);
@@ -33,7 +33,7 @@ function adaptBanners(){
   }
   return out.join('');
 }
-function pauseButton(){return activePause()?'':`<details class="card"><summary>⏸ Отпуск или болезнь</summary><div class="hint" style="margin:6px 0">Поставь паузу: серия и недели не пострадают.</div><div class="seg" id="pz">${[[7,'1 неделя'],[14,'2 недели'],[28,'4 недели']].map(([d,t])=>`<button data-d="${d}">${t}</button>`).join('')}</div></details>`}
+function pauseButton(){return activePause()?'':`<details class="card"><summary>Отпуск или болезнь</summary><div class="hint" style="margin:6px 0">Поставь паузу: серия и недели не пострадают.</div><div class="seg" id="pz">${[[7,'1 неделя'],[14,'2 недели'],[28,'4 недели']].map(([d,t])=>`<button data-d="${d}">${t}</button>`).join('')}</div></details>`}
 function bindAdapt(){
   const e=$('#endpause');if(e)e.onclick=()=>{hap();endPause();render()};
   document.querySelectorAll('#pz button').forEach(b=>b.onclick=()=>{hap('medium');startPause(+b.dataset.d);toast('Пауза включена');render()});
@@ -71,8 +71,9 @@ function weekReview(){
   return {items,rec};
 }
 function reviewCard(){
+  if(typeof isPlus==='function'&&!isPlus())return lockCard('Разбор недели');
   const r=weekReview();
-  return `<div class="card"><b>🧾 Разбор недели</b><ul style="list-style:none;padding:0;margin:8px 0">${r.items.map(i=>`<li>${i.ico} ${i.t}</li>`).join('')}</ul>
+  return `<div class="card"><b>Разбор недели</b><ul style="list-style:none;padding:0;margin:8px 0">${r.items.map(i=>`<li>${i.ico} ${i.t}</li>`).join('')}</ul>
    <div class="warnbox" style="margin:0"><b>Что сделать:</b> ${r.rec}</div></div>`;
 }
 /* ---------- Меню на неделю и список покупок ---------- */
@@ -103,6 +104,7 @@ function shoppingList(menu){
   return Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([n,g])=>[n,g>=1000?Math.round(g/100)/10+' кг':Math.round(g/10)*10+' г']);
 }
 function menuBlock(r){
+  if(typeof isPlus==='function'&&!isPlus())return lockCard('Меню на неделю и список покупок');
   const veg=store.get('veg',false),menu=weekMenu(r,veg),shop=shoppingList(menu),done=store.get('shop',{});
   const dn=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
   return `<details class="card"><summary>🛒 Меню на неделю и список покупок</summary>
@@ -161,7 +163,7 @@ function importText(txt){
   txt=String(txt||'').trim();if(!txt)return {ok:false,msg:'Пусто'};
   if(txt[0]==='{'){
     let o;try{o=JSON.parse(txt)}catch(e){return {ok:false,msg:'Не удалось прочитать файл'}}
-    if(!o||o.app!=='lightweight'||!o.data)return {ok:false,msg:'Это не резервная копия LIGHTWEIGHT'};
+    if(!o||(o.app!=='forma'&&o.app!=='lightweight')||!o.data)return {ok:false,msg:'Это не резервная копия FORMA'};
     let n=0;const d=o.data;
     Object.keys(d).forEach(k=>{if(!/^fp_[a-z0-9_]+$/i.test(k))return;const key=k.slice(3),v=d[k];
       if(key==='log'&&v&&typeof v==='object'){const cur=store.get('log',{});Object.keys(v).forEach(ex=>{if(!Array.isArray(v[ex]))return;const a=cur[ex]=cur[ex]||[];v[ex].forEach(e=>{if(e&&typeof e.w==='number'&&typeof e.r==='number'&&!a.some(x=>x.ts===e.ts&&x.w===e.w&&x.r===e.r)){a.push(e);n++}})});S.log=cur;store.set('log',cur)}
