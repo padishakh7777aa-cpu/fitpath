@@ -42,7 +42,8 @@ function legacyPlanScreen(){
     <div class="hint">${D.ex.length} ${plural(D.ex.length,['упражнение','упражнения','упражнений'])} · около ${gDur({pid:P.id,di:nd})} минут</div><div class="hint" style="margin:6px 0 12px">${names}</div>
     <button class="btn xl pulse" id="gstartnow" data-gstart="${nd}">Начать тренировку</button>
     <div class="hint" style="margin-top:8px;text-align:center">Я покажу, что делать, и подскажу вес. Ничего считать не нужно.</div></div>`;
-  return `${enBanner()}<div class="row sb" style="margin:2px 0 8px"><b>${greeting()}</b><span class="flame" title="Серия недель подряд">${ws.n} <span class="hint" style="font-family:inherit;font-size:12px">нед.</span></span></div>
+  return `${enBanner()}<div class="card offer"><b>Собери личный план</b><div class="hint" style="margin:4px 0 10px">12 коротких вопросов: силовые, кардио и питание под твои дни, время и ограничения. Старые записи сохранятся.</div><button class="btn small" id="mkplan" style="width:auto">Собрать план · 3 минуты</button></div>
+  <div class="row sb" style="margin:2px 0 8px"><b>${greeting()}</b><span class="flame" title="Серия недель подряд">${ws.n} <span class="hint" style="font-family:inherit;font-size:12px">нед.</span></span></div>
   ${adaptBanners()}
   ${w.isDL?'<div class="warnbox" style="font-size:13px"><b>Лёгкая неделя.</b> Сегодня работаем полегче — так мышцы восстанавливаются и растут.</div>':''}
   ${main}
@@ -72,6 +73,7 @@ function progLibrary(){
    `<div class="card"><b>Женщинам</b><div class="hint">Отдельной программы не нужно: в метаанализе (Roberts 2020) относительный рост мышц и силы ног у женщин и мужчин был сходным. Фаза менструального цикла, по обзору 2023 года, не влияла на силу и результат тренировок. Выбирай любой курс по своему уровню и цели.</div></div>`;
 }
 function bindPlanLegacy(){
+  const mp=$('#mkplan');if(mp)mp.onclick=()=>{hap('medium');const p=S.prof||{};S.cq={i:0,a:{days:[1,3,5],limits:[],sex:p.sex,age:p.age,h:p.h,w:p.w},welcomed:false,show:true,prevLevel:S.level};S.level=null;render()};
   document.querySelectorAll('[data-ex]').forEach(a=>a.onclick=e=>{e.preventDefault();hap();S.ex=a.dataset.ex;render()});
   document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{hap();S.tab=c.dataset.go;render()});
   bindAdapt();

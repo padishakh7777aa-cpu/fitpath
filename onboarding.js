@@ -134,11 +134,11 @@ function chatScreen(){
   if(!c.welcomed&&c.i===0){const demo={sched:{1:{type:'strength'},2:{type:'cardio'},3:{type:'strength'},4:{type:'cardio'},5:{type:'strength'},6:{type:'rest'},7:{type:'rest'}}};
    const mq=`<svg viewBox="0 0 600 68" preserveAspectRatio="none"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset=".55" stop-color="#ffb23e"/><stop offset="1" stop-color="#ff3d81"/></linearGradient></defs><path class="base" pathLength="1" d="M0 34H600"/><path pathLength="1" d="M0 34H140l10-22 14 46 12-34 8 10H300 M300 34H440l10-22 14 46 12-34 8 10H600"/></svg>`;
    return `<div class="chat welcome"><div class="eyebrow rv">Научный наставник</div><h1 class="welcome-h rvw">Личный план тренировок под твою жизнь</h1><div class="hint rv" style="font-size:15px">Ответь на ${N} коротких вопросов. План основан на исследованиях, а не на модных схемах.</div>
-   <div class="pulse rv" aria-hidden="true">${mq}</div>
+   <div class="ecg rv" aria-hidden="true">${mq}</div>
    <div class="card demo rv" aria-hidden="true">${weekStrip(demo,false)}</div>
    <div class="steps3 rv"><div><b>01</b>Силовые под твои дни и время</div><div><b>02</b>Кардио, которое подойдёт именно тебе</div><div><b>03</b>Калории и белок под цель</div></div>
    <div class="chips rv"><span class="chip"><i></i>${N} вопросов</span><span class="chip">Основано на исследованиях</span><span class="chip">Без рекламы</span></div>
-   <button class="btn xl rv" id="cstart" style="margin-top:20px">Начать · ${Math.max(1,Math.round(N/4))} минуты</button><div class="hint rv" style="text-align:center;margin-top:12px">Приложение не заменяет врача. Данные остаются у тебя.</div></div>`}
+   <button class="btn xl rv" id="cstart" style="margin-top:20px">Начать · ${Math.max(1,Math.round(N/4))} минуты</button>${c.prevLevel?'<button class="btn ghost rv" id="cskip" style="margin-top:10px">Позже</button>':''}<div class="hint rv" style="text-align:center;margin-top:12px">Приложение не заменяет врача. Данные остаются у тебя.</div></div>`}
   const v=c.a[q.id];
   const react=(c.last&&REACT[c.last.id]&&REACT[c.last.id][c.last.v])||'';
   let body='';
@@ -168,6 +168,7 @@ function bindChat(){
   const c=S.cq,q=c.phase?null:cqVisible()[c.i];
   const go=()=>{hap();render()};
   const st=$('#cstart');if(st)st.onclick=()=>{c.welcomed=true;go()};
+  const sk=$('#cskip');if(sk)sk.onclick=()=>{S.level=c.prevLevel;S.cq=null;hap();render()};
   const cb=$('#cback');if(cb)cb.onclick=()=>{c.i=Math.max(0,c.i-1);c.last=null;go()};
   const advance=(val)=>{const vis=cqVisible();if(val!==undefined){c.a[q.id]=val;c.last={id:q.id,v:val}}else c.last=null;
     if(c.i<vis.length-1){c.i++;go()}else{c.phase='analyze';c.show=true;c.t0=Date.now();render()}};

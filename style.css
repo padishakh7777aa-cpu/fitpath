@@ -381,7 +381,13 @@ h2{color:var(--hint)}
 .chat.welcome{padding-top:20px}
 body{background:transparent!important}html{background:#07070b}
 
-.pulse{margin:18px -20px 4px;height:64px;position:relative;overflow:hidden}
-.pulse svg{width:100%;height:100%;display:block}.pulse path{fill:none;stroke:url(#pg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.28 1;stroke-dashoffset:1.28;animation:ecg 3.2s linear infinite}
-.pulse path.base{stroke:#ffffff14;stroke-dasharray:none;animation:none;stroke-dashoffset:0}
-@keyframes ecg{to{stroke-dashoffset:-.28}}.lite .pulse path{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+.ecg{margin:18px -20px 4px;height:64px;position:relative;overflow:hidden}
+.ecg svg{width:100%;height:100%;display:block}.ecg path{fill:none;stroke:url(#pg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.28 1;stroke-dashoffset:1.28;animation:ecg 3.2s linear infinite}
+.ecg path.base{stroke:#ffffff14;stroke-dasharray:none;animation:none;stroke-dashoffset:0}
+@keyframes ecg{to{stroke-dashoffset:-.28}}.lite .ecg path{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+
+/* безопасные зоны Telegram (полноэкранный режим) и iPhone */
+#top{padding-top:calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px) + 12px)}
+#nav{padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}
+.btn.pulse{animation:none;box-shadow:none}
+.offer{background:linear-gradient(150deg,#ff6a3d22,#ff3d8118);border-color:#ffb23e55}

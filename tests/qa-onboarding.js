@@ -106,6 +106,18 @@ const BASE=process.env.BASE||'http://localhost:8123';
   ok('«легко»: подходов в главных не больше 4',ck.easy);ok('«можно больше»: на день больше',ck.little);ok('история изменений сохранена',ck.tweaks&&ck.block);
   const fw=await pg.evaluate(()=>{S.done={};const rd=Object.keys(S.plan.sched).find(k=>S.plan.sched[k].type!=='strength');weekdayNow=()=>+rd;render();return /первая тренировка сейчас/i.test(document.body.innerText)});
   ok('в первый запуск в день отдыха предлагается начать сразу',fw);
+
+  console.log('Старые пользователи');
+  const lg=await pg.evaluate(()=>{
+    S.plan=null;store.set('plan',null);S.level='beginner';S.prof={sex:'f',age:31,h:170,w:68,act:1.4,goal:'cut',set:true};S.cq=null;S.tab='plan';S.screen=null;S.done={};render();
+    const o={offer:!!document.getElementById('mkplan')};
+    document.getElementById('mkplan').click();
+    o.welcome=!!document.getElementById('cstart')&&!!document.getElementById('cskip');o.prefill=[S.cq.a.age,S.cq.a.h,S.cq.a.w,S.cq.a.sex];
+    document.getElementById('cskip').click();o.back=S.level==='beginner'&&!S.cq&&!!document.getElementById('mkplan');
+    document.getElementById('mkplan').click();document.getElementById('cstart').click();o.age=document.getElementById('nv_age')?null:'q';
+    return o});
+  ok('на старой версии экрана предложен личный план',lg.offer);ok('диалог открывается и есть «Позже»',lg.welcome);ok('рост, вес и возраст подставлены из профиля',JSON.stringify(lg.prefill)==='[31,170,68,"f"]',JSON.stringify(lg.prefill));ok('«Позже» возвращает на прежний экран',lg.back);
+  await pg.evaluate(()=>{S.cq=null;S.level='beginner'});
   console.log('\nИтого:',pass,'успешно,',fail,'ошибок; ошибок страницы:',errs.length);errs.slice(0,5).forEach(x=>console.log(' -',x));
   await b.close();process.exit(fail||errs.length?1:0);
 })();

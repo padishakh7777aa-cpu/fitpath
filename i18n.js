@@ -206,6 +206,8 @@ PAT.push([/^Ответь на (\d+) коротких вопросов\. План
 
 Object.assign(EN,{'Научный наставник':'Scientific mentor','Сила':'Strength','Кардио':'Cardio','Питание':'Nutrition','Восстановление':'Recovery','Прогресс':'Progress','Основано на исследованиях':'Research-based','Без рекламы':'No ads'});
 PAT.push([/^(\d+) вопросов$/,(m,n)=>`${n} questions`]);
+
+Object.assign(EN,{'Собери личный план':'Build your personal plan','12 коротких вопросов: силовые, кардио и питание под твои дни, время и ограничения. Старые записи сохранятся.':'12 short questions: strength, cardio and nutrition for your days, time and limitations. Your old records are kept.','Собрать план · 3 минуты':'Build plan · 3 min'});
 const EN2={};Object.keys(EN).forEach(k=>{const k2=k.replace(/^[^\p{L}\p{N}«"(]+/u,'');if(k2&&!(k2 in EN2))EN2[k2]=EN[k].replace(/^[^\p{L}\p{N}«"(]+/u,'')});
 function tr(s){
   if(LANG!=='en'||!s)return s;
