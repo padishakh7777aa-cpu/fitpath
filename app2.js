@@ -16,18 +16,12 @@ function weekInfo(P){
   const wk=Math.floor((Date.now()-st.ts)/(7*864e5))+1,dl=DELOAD[P.id]||[],isDL=dl.includes(wk),next=dl.find(x=>x>wk);
   return {wk,isDL,next,total:P.weeks};
 }
-function weekBanner(P){
-  const w=weekInfo(P);
-  if(w.isDL)return `<div class="warnbox"><b>Неделя ${w.wk}: разгрузка</b><div class="hint" style="color:var(--text)">Сделай по 2 подхода на упражнение, вес −10%, запас повторов 3–4. Это не слабость: так мышцы и ЦНС восстанавливаются и растут дальше.</div></div>`;
-  return `<div class="card"><div class="row sb"><b>Неделя ${w.wk}${w.wk<=w.total?' из '+w.total:''}</b><span class="tag ${w.next&&w.next-w.wk<=1?'warn':''}">${w.next?'до разгрузки: '+(w.next-w.wk)+' нед':'цикл завершён — оцени прогресс'}</span></div>
-   <div style="height:6px;border-radius:3px;background:var(--line);margin-top:8px"><div style="height:6px;border-radius:3px;background:var(--accent);width:${Math.min(100,Math.round(w.wk/w.total*100))}%"></div></div></div>`;
-}
 function nextDayIdx(P){
   const ks=Object.keys(S.done).sort();if(!ks.length)return 0;
   const i=P.days.findIndex(d=>d.n===S.done[ks[ks.length-1]]);return i<0?0:(i+1)%P.days.length;
 }
 function greeting(){
-  const h=new Date().getHours(),n=(()=>{try{return tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name||''}catch(e){return ''}})();
+  const h=new Date().getHours(),n=(()=>{try{return cleanName(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)}catch(e){return ''}})();
   return (h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер')+(n?', '+n:'')+'!';
 }
 function legacyPlanScreen(){
@@ -432,26 +426,6 @@ function weeklyReport(){
    <div class="hint">${diff==null?'':`К прошлой неделе: ${diff>=0?'▲':'▼'} ${Math.abs(diff)}% по тоннажу. `}${verdict}</div></div>`;
 }
 
-/* ---------- Простой старт: два вопроса ---------- */
-function startScreen(){
-  const o=S.ob||(S.ob={step:1});
-  if(o.step===1)return `<div class="hero"><div class="q">Давай начнём</div><div class="tr">Два вопроса — и твоя тренировка готова</div></div>
-   <h1>Какая у тебя цель?</h1>
-   ${[['mass','','Набрать мышцы'],['cut','','Похудеть и подтянуться'],['strength','','Стать сильнее']].map(([v,i,t])=>`<button class="big" data-goal="${v}"><span>${i}</span>${t}</button>`).join('')}<div class="hint" style="text-align:center;margin-top:10px">Приложение не заменяет врача. При проблемах со здоровьем сначала посоветуйся с врачом.</div>`;
-  return `<button class="back" id="obback">‹ Назад</button><h1>Какой у тебя опыт?</h1>
-   ${[['beginner','','Только начинаю','Не тренировался или давно не ходил'],['advanced','','Тренируюсь больше года','Знаю базовые упражнения'],['pro','','Опытный атлет','Серьёзные веса, свой режим']].map(([v,i,t,d])=>`<button class="big" data-lvl="${v}"><span>${i}</span><div>${t}<small>${d}</small></div></button>`).join('')}`;
-}
-function bindStart(){
-  const o=S.ob||(S.ob={step:1});
-  document.querySelectorAll('[data-goal]').forEach(x=>x.onclick=()=>{o.goal=x.dataset.goal;o.step=2;hap();render()});
-  const bk=$('#obback');if(bk)bk.onclick=()=>{o.step=1;render()};
-  document.querySelectorAll('[data-lvl]').forEach(x=>x.onclick=()=>{
-    hap('medium');const lvl=x.dataset.lvl,days={beginner:3,advanced:4,pro:5}[lvl];
-    S.level=lvl;store.set('level',lvl);
-    S.prof.goal=o.goal==='cut'?'cut':o.goal==='mass'?'mass':'keep';store.set('prof',S.prof);
-    const p=recommend(o.goal,days,lvl)[0];S.prog=p.id;store.set('prog',p.id);store.set('pstart',{id:p.id,ts:Date.now()});store.set('onb',true);
-    S.ob=null;S.tab='plan';S.screen=null;toast('Твой курс готов');render()});
-}
 /* ---------- Меню «Ещё» ---------- */
 function moreScreen(){
   const items=[['fit','','Моя форма','Кардио, тесты, минимум для здоровья'],['tech','','Техника упражнений','Видео и разбор каждого упражнения'],['food','','Питание','Сколько есть и что'],['sup','','Спортпит','Что работает, а что нет'],['bio','','Восстановление и сон','Режим дня, готовность'],['mech','','Как растут мышцы','Простыми словами и подробно'],['tools','','Инструменты','Калькуляторы, таймер'],['health','','Здоровье','Анализы и безопасность'],['change','','Сменить цель или опыт','Подобрать курс заново'],['about','ℹ️','О приложении','Версия, данные, условия']];

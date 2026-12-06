@@ -9,7 +9,7 @@
    — полная амплитуда и растяжение мышцы (Wolf 2023; Maeo 2021, 2022). */
 const x=(id,s,r,rir,rest,note)=>({id,s,r,rir,rest,note:note||''});
 const xb=(id,s,r,rir,rest,note)=>({...x(id,s,r,rir,rest,note),bw:true});
-const lbl=id=>(typeof EX!=='undefined'&&EX[id])?EX[id].name:id;
+const lbl=id=>(typeof EX!=='undefined'&&EX[id])?EX[id].name:String(id).replace(/[&<>"']/g,'');
 
 const PROGS=[
 /* ===================== НОВИЧОК ===================== */

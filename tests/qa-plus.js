@@ -62,6 +62,11 @@ const BASE=process.env.BASE||'http://localhost:8123';
     const i2=importText('date,minutes,intensity\n2026-05-01,45,mod\n2026-05-02,20,hard\nbad,line,x\n2026-05-03,-5,mod');o.impCsv=[i2.ok,cardioLog().length];
     o.impBad=[importText('привет').ok,importText('{"app":"other"}').ok,importText('').ok];
     o.csv=logCsv().split('\n')[0]==='date,exercise,weight_kg,reps,feedback'&&cardioCsv().split('\n')[0]==='date,minutes,intensity';
+    // --- безопасность: опасные ключи в импорте и имена
+    S.log={};importText(JSON.stringify({app:'forma',data:{fp_log:{'"><img src=x onerror=alert(1)>':[{d:'x',ts:5,w:10,r:5}],bench:[{d:'x',ts:6,w:20,r:5}]}}}));
+    o.evilKey=Object.keys(S.log).every(k=>/^[a-z0-9_]+$/i.test(k))&&!!S.log.bench;
+    o.names=[cleanName('<img src=x onerror=alert(1)>'),cleanName('Анна-Мария'),cleanName("O'Brien")].map(x=>!/[<>"'=]/.test(x));
+    o.exNameSafe=!/[<>"]/.test(exName('"><script>'));
     // --- особые программы
     o.special=PROGS.filter(p=>p.special).map(p=>p.id);o.recNoSpecial=recommend('mass',3,'beginner').every(p=>!p.special);
     // --- экраны
@@ -89,6 +94,7 @@ const BASE=process.env.BASE||'http://localhost:8123';
   ok('импорт JSON добавляет записи',r.imp1[0]&&r.imp1[1]===1&&r.imp1[2]==='A'&&r.imp1[3]===1,JSON.stringify(r.imp1));
   ok('повторный импорт не дублирует',r.impDup[0]===1&&r.impDup[1]===1,JSON.stringify(r.impDup));ok('прототип не загрязняется',r.protoClean);
   ok('импорт CSV кардио (плохие строки пропущены)',r.impCsv[0]&&r.impCsv[1]===3,JSON.stringify(r.impCsv));ok('мусор отвергается',r.impBad.every(x=>x===false),JSON.stringify(r.impBad));ok('CSV-экспорт с заголовками',r.csv);
+  ok('импорт отбрасывает опасные ключи журнала',r.evilKey);ok('имена и неизвестные упражнения очищаются от разметки',r.names.every(Boolean)&&r.exNameSafe);
   console.log('Особые программы и экраны');
   ok('4 особые программы',r.special.length===4,r.special.join(','));ok('рекомендации не включают особые',r.recNoSpecial);
   ok('главный экран: пауза и квест',r.home);ok('библиотека: особые случаи и «Женщинам»',r.lib);ok('питание: меню и покупки',r.food);ok('о приложении: импорт и язык',r.about);ok('прогресс: разбор недели',r.prog);

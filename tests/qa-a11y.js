@@ -1,6 +1,7 @@
 const {chromium}=require('playwright');const fs=require('fs');
 const axeSrc=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
-(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:true}); // axe вставляется скриптом, поэтому CSP в этом тесте отключён
+const pg=await ctx.newPage();
 pg.on('dialog',d=>d.accept());
 await pg.addInitScript(()=>{window.__no3d=true;window.has3D=()=>false});
 await pg.goto((process.env.URL||'http://localhost:8123/index.html'));await pg.waitForTimeout(1500);

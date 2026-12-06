@@ -124,7 +124,7 @@ const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/
 const b64d=s=>{try{return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return null}};
 function myWeekChallenge(){
   const ws=weekStart(Date.now()),st=weekStats(ws);let name='Друг';
-  try{name=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)||'Друг'}catch(e){}
+  try{name=cleanName(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)||'Друг'}catch(e){}
   return {n:String(name).slice(0,20),d:st.days,t:Math.round(st.ton/100)/10,w:ws};
 }
 function challengeUrl(){return location.href.split('#')[0].split('?')[0]+'?c='+b64e(myWeekChallenge())}
@@ -166,7 +166,7 @@ function importText(txt){
     if(!o||(o.app!=='forma'&&o.app!=='lightweight')||!o.data)return {ok:false,msg:'Это не резервная копия FORMA'};
     let n=0;const d=o.data;
     Object.keys(d).forEach(k=>{if(!/^fp_[a-z0-9_]+$/i.test(k))return;const key=k.slice(3),v=d[k];
-      if(key==='log'&&v&&typeof v==='object'){const cur=store.get('log',{});Object.keys(v).forEach(ex=>{if(!Array.isArray(v[ex]))return;const a=cur[ex]=cur[ex]||[];v[ex].forEach(e=>{if(e&&typeof e.w==='number'&&typeof e.r==='number'&&!a.some(x=>x.ts===e.ts&&x.w===e.w&&x.r===e.r)){a.push(e);n++}})});S.log=cur;store.set('log',cur)}
+      if(key==='log'&&v&&typeof v==='object'){const cur=store.get('log',{});Object.keys(v).forEach(ex=>{if(!/^[a-z0-9_]{1,24}$/i.test(ex)||!Array.isArray(v[ex]))return;const a=cur[ex]=cur[ex]||[];v[ex].forEach(e=>{if(e&&typeof e.w==='number'&&typeof e.r==='number'&&!a.some(x=>x.ts===e.ts&&x.w===e.w&&x.r===e.r)){a.push(e);n++}})});S.log=cur;store.set('log',cur)}
       else if(key==='done'&&v&&typeof v==='object'){const cur=store.get('done',{});Object.keys(v).forEach(day=>{if(!cur[day]){cur[day]=v[day];n++}});S.done=cur;store.set('done',cur)}
       else if(key==='cardio'&&Array.isArray(v)){const cur=cardioLog();v.forEach(e=>{if(e&&e.min>0&&!cur.some(x=>x.ts===e.ts)){cur.push(e);n++}});store.set('cardio',cur)}
       else if(['bw','ftests','quests','ach','pauses'].includes(key)&&v!=null){const cur=store.get(key,Array.isArray(v)?[]:{});

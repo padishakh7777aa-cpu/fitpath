@@ -81,7 +81,7 @@ def og(shots):
     d.text((70, 120), "FORMA", font=f, fill=WHITE)
     d.text((74, 262), "Личный план тренировок в Telegram", font=font(FB, 38), fill=WHITE)
     d.text((74, 328), "Силовые, кардио и питание под твои дни, время", font=font(FR, 28), fill=GREY)
-    d.text((74, 368), "и ограничения. Каждый совет с источником.", font=font(FR, 28), fill=GREY)
+    d.text((74, 368), "и ограничения. Источники в приложении.", font=font(FR, 28), fill=GREY)
     button(d, 74, 460, "Открыть в Telegram", font(FB, 32), 34, 18)
     shadow_paste(im, phone(shots[0], 188), (830, 80), 14)
     shadow_paste(im, phone(shots[1], 198), (985, 40), 14)

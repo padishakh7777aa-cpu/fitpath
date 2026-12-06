@@ -2,7 +2,7 @@
    Это правила, а не живой человек и не нейросеть: сообщение выбирается по приоритету из твоих записей,
    и под каждым написано, на каких данных оно основано. */
 const ruN=(n,f)=>plural(n,f);
-const nameOf=()=>{const n=(S.plan&&S.plan.a&&S.plan.a.name)||'';return n.trim()};
+const nameOf=()=>cleanName((S.plan&&S.plan.a&&S.plan.a.name)||'');
 const hi=()=>{const n=nameOf();return n?n+', ':''};
 function weightTrend(){
   const bw=S.bw||store.get('bw',{}),ks=Object.keys(bw).sort();if(ks.length<2)return null;

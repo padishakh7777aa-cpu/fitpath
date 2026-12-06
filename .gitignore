@@ -1,5 +1,2 @@
-__pycache__/
-reminders.json
-.env
-.pytest_cache/
 node_modules/
+.DS_Store

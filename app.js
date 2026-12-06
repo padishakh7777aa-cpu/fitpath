@@ -1,6 +1,6 @@
-const APP_VERSION='5.0.0';
+const APP_VERSION='5.0.1';
 const tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#09090b');tg.setBackgroundColor&&tg.setBackgroundColor('#09090b');}catch(e){}}
+if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#08080a');tg.setBackgroundColor&&tg.setBackgroundColor('#08080a');}catch(e){}}
 const hap=t=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
 const $=s=>document.querySelector(s);
 const cs=tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null;
@@ -69,18 +69,7 @@ function render(){
   const mb=$('#moreback');if(mb)mb.onclick=()=>{S.tab='more';render()};
 }
 
-/* ---------- Выбор уровня ---------- */
-function levelScreen(){
-  const q=quoteOfDay();
-  return `<div class="hero"><div class="q">${q[0]}</div><div class="tr">${q[1]}</div></div>
-  <h1>Выбери свой уровень</h1><p class="hint">Программа, питание и советы подстроятся под тебя. Уровень можно сменить в любой момент.</p>`+
-  Object.values(LEVELS).map(l=>`<div class="card click lvl" data-l="${l.id}"><div class="ico">${l.ico}</div><div><b>${l.name}</b> <span class="tag">${l.tag}</span><div class="hint">${l.desc}</div></div></div>`).join('');
-}
-function bindLevel(){
-  document.querySelectorAll('[data-l]').forEach(c=>c.onclick=()=>{hap('medium');S.level=c.dataset.l;store.set('level',S.level);S.prog=null;store.set('prog',null);S.tab='plan';S.screen=store.get('onb',false)?null:'onb';render()});
-}
 
-function weekCount(){const now=Date.now();return Object.keys(S.done).filter(d=>now-new Date(d).getTime()<7*864e5).length}
 function streak(){let n=0,d=new Date();if(!S.done[today()])d.setDate(d.getDate()-1);
   for(;;){const k=d.toISOString().slice(0,10);if(S.done[k]){n++;d.setDate(d.getDate()-1)}else break}return n}
 
