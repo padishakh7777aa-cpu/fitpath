@@ -2,6 +2,7 @@ const {chromium}=require('playwright');const fs=require('fs');
 const axeSrc=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
 (async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
 pg.on('dialog',d=>d.accept());
+await pg.addInitScript(()=>{window.__no3d=true;window.has3D=()=>false});
 await pg.goto((process.env.URL||'http://localhost:8123/index.html'));await pg.waitForTimeout(1500);
 await pg.evaluate(()=>{window.__no3d=true;window.has3D=()=>false});
 await pg.addScriptTag({content:axeSrc});

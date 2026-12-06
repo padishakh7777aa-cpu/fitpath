@@ -56,13 +56,13 @@ function planScreen(){
   const name=(p.a.name||'').trim();
   const dt=new Date().toLocaleDateString(LANG==='en'?'en-US':'ru-RU',{weekday:'long',day:'numeric',month:'long'});
   return `${enBanner()}<div class="headrow"><span class="eyebrow">${dt}</span><span class="streak" title="Серия недель подряд">${ws.n} ${plural(ws.n,['неделя','недели','недель'])}</span></div>
-  <div class="hello">${greeting().replace(/!$/,'')}</div>
+  <div class="hello rvw" role="heading" aria-level="2">${greeting().replace(/!$/,'')}</div>
   ${adaptBanners()}${trialBanner()}
-  ${todayCard(p)}${catchUpCard(p)}${checkinCard(p)}
-  <h2>Эта неделя</h2>
-  <div class="card">${weekStrip(p,true)}<div class="hint" style="margin-top:12px">${done} из ${total} занятий${ws.n?`. Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.${ws.frozen?' Один пропуск прощён.':''}`:`. Выполни ${weekNeed()} ${plural(weekNeed(),['тренировку','тренировки','тренировок'])}, чтобы начать серию.`}</div></div>
-  <h2>Цели</h2>
-  <div class="card grp">${questCard()}${challengeCard()}${fitCard()}</div>
+  <div class="rv">${todayCard(p)}</div>${catchUpCard(p)}${checkinCard(p)}
+  <h2 class="rv">Эта неделя</h2>
+  <div class="card rv">${weekStrip(p,true)}<div class="hint" style="margin-top:12px">${done} из ${total} занятий${ws.n?`. Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.${ws.frozen?' Один пропуск прощён.':''}`:`. Выполни ${weekNeed()} ${plural(weekNeed(),['тренировку','тренировки','тренировок'])}, чтобы начать серию.`}</div></div>
+  <h2 class="rv">Цели</h2>
+  <div class="card grp rv">${questCard()}${challengeCard()}${fitCard()}</div>
   <h2>План</h2>
   ${planDetails(p)}${pauseButton()}
   <div class="quote">${quoteOfDay()[1]}</div>`;

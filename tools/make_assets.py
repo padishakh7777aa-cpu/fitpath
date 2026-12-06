@@ -3,7 +3,7 @@
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 
-GOLD = (212, 255, 79); BLACK = (10, 10, 11); WHITE = (243, 241, 236); GREY = (154, 151, 143)
+GOLD = (255, 140, 60); BLACK = (8, 8, 10); WHITE = (243, 241, 236); GREY = (154, 151, 143)
 FB = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 FR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 font = lambda p, s: ImageFont.truetype(p, s)
@@ -12,7 +12,7 @@ def grad_bg(w, h):
     img = Image.new("RGB", (w, h), BLACK)
     glow = Image.new("RGB", (w, h), BLACK)
     d = ImageDraw.Draw(glow)
-    d.ellipse([int(w * .45), -int(h * .5), int(w * 1.3), int(h * .9)], fill=(34, 40, 8))
+    d.ellipse([int(w * .45), -int(h * .5), int(w * 1.3), int(h * .9)], fill=(64, 26, 10))
     d.ellipse([-int(w * .3), int(h * .5), int(w * .45), int(h * 1.4)], fill=(16, 22, 30))
     glow = glow.filter(ImageFilter.GaussianBlur(max(w, h) // 6))
     return Image.blend(img, glow, .95)
@@ -26,7 +26,7 @@ def phone(shot, width):
     W, H = width + pad * 2, h + pad * 2
     frame = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(frame)
-    d.rounded_rectangle([0, 0, W - 1, H - 1], r + pad, fill=(28, 28, 34, 255), outline=(80, 92, 30, 255), width=2)
+    d.rounded_rectangle([0, 0, W - 1, H - 1], r + pad, fill=(28, 28, 34, 255), outline=(120, 64, 30, 255), width=2)
     mask = Image.new("L", (width, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, width - 1, h - 1], r, fill=255)
     frame.paste(s, (pad, pad), mask)

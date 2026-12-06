@@ -132,10 +132,13 @@ function chatScreen(){
   if(c.phase==='reveal')return revealScreen();
   const vis=cqVisible(),q=vis[c.i]||vis[0],N=vis.length;
   if(!c.welcomed&&c.i===0){const demo={sched:{1:{type:'strength'},2:{type:'cardio'},3:{type:'strength'},4:{type:'cardio'},5:{type:'strength'},6:{type:'rest'},7:{type:'rest'}}};
-   return `<div class="chat welcome"><h1 class="welcome-h">Личный план тренировок под твою жизнь</h1><div class="hint" style="font-size:15px">Ответь на ${N} коротких вопросов. План основан на исследованиях, а не на модных схемах.</div>
-   <div class="card demo" aria-hidden="true">${weekStrip(demo,false)}</div>
-   <div class="steps3"><div><b>01</b>Силовые под твои дни и время</div><div><b>02</b>Кардио, которое подойдёт именно тебе</div><div><b>03</b>Калории и белок под цель</div></div>
-   <button class="btn xl" id="cstart">Начать · ${Math.max(1,Math.round(N/4))} минуты</button><div class="hint" style="text-align:center;margin-top:12px">Приложение не заменяет врача. Данные остаются у тебя.</div></div>`}
+   const mq=`<svg viewBox="0 0 600 68" preserveAspectRatio="none"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset=".55" stop-color="#ffb23e"/><stop offset="1" stop-color="#ff3d81"/></linearGradient></defs><path class="base" pathLength="1" d="M0 34H600"/><path pathLength="1" d="M0 34H140l10-22 14 46 12-34 8 10H300 M300 34H440l10-22 14 46 12-34 8 10H600"/></svg>`;
+   return `<div class="chat welcome"><div class="eyebrow rv">Научный наставник</div><h1 class="welcome-h rvw">Личный план тренировок под твою жизнь</h1><div class="hint rv" style="font-size:15px">Ответь на ${N} коротких вопросов. План основан на исследованиях, а не на модных схемах.</div>
+   <div class="pulse rv" aria-hidden="true">${mq}</div>
+   <div class="card demo rv" aria-hidden="true">${weekStrip(demo,false)}</div>
+   <div class="steps3 rv"><div><b>01</b>Силовые под твои дни и время</div><div><b>02</b>Кардио, которое подойдёт именно тебе</div><div><b>03</b>Калории и белок под цель</div></div>
+   <div class="chips rv"><span class="chip"><i></i>${N} вопросов</span><span class="chip">Основано на исследованиях</span><span class="chip">Без рекламы</span></div>
+   <button class="btn xl rv" id="cstart" style="margin-top:20px">Начать · ${Math.max(1,Math.round(N/4))} минуты</button><div class="hint rv" style="text-align:center;margin-top:12px">Приложение не заменяет врача. Данные остаются у тебя.</div></div>`}
   const v=c.a[q.id];
   const react=(c.last&&REACT[c.last.id]&&REACT[c.last.id][c.last.v])||'';
   let body='';
@@ -147,18 +150,18 @@ function chatScreen(){
   return `<div class="chat"><div class="cprog" role="progressbar" aria-label="Шаг ${c.i+1} из ${N}" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${c.i+1}"><i style="width:${Math.round((c.i+1)/N*100)}%"></i></div>
    <div class="row sb">${c.i>0?'<button class="back" id="cback">‹ Назад</button>':'<span></span>'}<span class="hint">${c.i+1} из ${N}</span></div>
    ${react?`<div class="bubble">${react}</div>`:''}
-   <h1>${q.t}</h1><p class="hint">${q.sub}</p>${body}</div>`;
+   <h1 class="rvw">${q.t}</h1><p class="hint rv">${q.sub}</p><div class="rv">${body}</div></div>`;
 }
 function revealScreen(){
   const p=S.plan,a=p.a,P=p.prog,r=calcNutrition(S.prof),c=cardioFor(a,1),days=Object.values(p.sched);
   const reasonIds=[...new Set(p.reasons.map(x=>x.src).filter(Boolean))];
-  return `<div class="chat"><div class="brandmark">${BRAND.name}</div><div class="hero"><h1 class="q">${a.name?a.name+', т':'Т'}вой план готов</h1><div class="tr">12 недель. Каждые 4 недели пересматриваем по твоим записям.</div></div>
-  ${weekStrip(p,false)}
-  <div class="card"><div class="plrow"><span class="plic">${ic('strength')}</span><div><b>${days.filter(d=>d.type==='strength').length} ${plural(days.filter(d=>d.type==='strength').length,['силовая тренировка','силовые тренировки','силовых тренировок'])}</b><div class="hint">${plan_p_name(p)}, до ${a.mins} мин</div></div></div>
+  return `<div class="chat"><div class="brandmark">${BRAND.name}</div><div class="hero"><h1 class="q rvw">${a.name?a.name+', т':'Т'}вой план готов</h1><div class="tr">12 недель. Каждые 4 недели пересматриваем по твоим записям.</div></div>
+  <div class="rv">${weekStrip(p,false)}</div>
+  <div class="card rv"><div class="plrow"><span class="plic">${ic('strength')}</span><div><b>${days.filter(d=>d.type==='strength').length} ${plural(days.filter(d=>d.type==='strength').length,['силовая тренировка','силовые тренировки','силовых тренировок'])}</b><div class="hint">${plan_p_name(p)}, до ${a.mins} мин</div></div></div>
    <div class="plrow"><span class="plic">${ic('cardio')}</span><div><b>${p.cardio.count} ${plural(p.cardio.count,['кардио','кардио','кардио'])} в неделю</b><div class="hint">${c.main.label}, ${c.main.min} минут. Цель недели: ${p.cardio.target} минут активности</div></div></div>
    <div class="plrow"><span class="plic">${ic('food')}</span><div><b>${r.kcal} ккал и ${r.prot} г белка в день</b><div class="hint">Меню на неделю и список покупок уже готовы</div></div></div></div>
-  <h2>Почему именно так</h2><div class="card"><ul class="clean">${p.reasons.map(x=>`<li>${x.t}</li>`).join('')}</ul>${reasonIds.length?`<details style="margin-top:8px"><summary class="hint">Источники</summary>${srcList(reasonIds)}</details>`:''}</div>
-  <button class="btn xl" id="cfinish">Открыть мой план</button><div class="hint" style="text-align:center;margin-top:10px">План не заменяет врача. Если при нагрузке появятся боль в груди, головокружение или одышка, остановись.</div></div>`;
+  <h2 class="rv">Почему именно так</h2><div class="card rv"><ul class="clean">${p.reasons.map(x=>`<li>${x.t}</li>`).join('')}</ul>${reasonIds.length?`<details style="margin-top:8px"><summary class="hint">Источники</summary>${srcList(reasonIds)}</details>`:''}</div>
+  <button class="btn xl rv" id="cfinish">Открыть мой план</button><div class="hint" style="text-align:center;margin-top:10px">План не заменяет врача. Если при нагрузке появятся боль в груди, головокружение или одышка, остановись.</div></div>`;
 }
 const plan_p_name=p=>(PROGS.find(x=>'u-'+x.id===p.prog.id)||{name:'Силовой план'}).name;
 function bindChat(){

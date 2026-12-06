@@ -203,6 +203,9 @@ Object.assign(EN,{'Личный план тренировок под твою ж
 PAT.push([/^Ответь на (\d+) коротких вопросов\. План основан на исследованиях, а не на модных схемах\.$/,(m,n)=>`Answer ${n} short questions. The plan is built on research, not on fads.`],
  [/^(\d+) из (\d+) занятий(?:\. (.+))?$/,(m,a,b,r)=>`${a} of ${b} sessions`+(r?'. '+tr(r):'')],
  [/^Серия: (\d+) \S+ подряд\.( Один пропуск прощён\.)?$/,(m,n,f)=>`Streak: ${n} ${n==1?'week':'weeks'} in a row.`+(f?' One miss forgiven.':'')]);
+
+Object.assign(EN,{'Научный наставник':'Scientific mentor','Сила':'Strength','Кардио':'Cardio','Питание':'Nutrition','Восстановление':'Recovery','Прогресс':'Progress','Основано на исследованиях':'Research-based','Без рекламы':'No ads'});
+PAT.push([/^(\d+) вопросов$/,(m,n)=>`${n} questions`]);
 const EN2={};Object.keys(EN).forEach(k=>{const k2=k.replace(/^[^\p{L}\p{N}«"(]+/u,'');if(k2&&!(k2 in EN2))EN2[k2]=EN[k].replace(/^[^\p{L}\p{N}«"(]+/u,'')});
 function tr(s){
   if(LANG!=='en'||!s)return s;

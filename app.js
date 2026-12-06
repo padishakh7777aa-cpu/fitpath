@@ -1,4 +1,4 @@
-const APP_VERSION='4.1.0';
+const APP_VERSION='4.2.0';
 // ---- ленивая загрузка 3D (three.js, персонаж): подгружается в фоне после первого экрана ----
 const ASSET_Q=(()=>{try{const s=document.currentScript&&document.currentScript.src||'';return s.includes('?')?'?'+s.split('?')[1]:''}catch(e){return ''}})();
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
@@ -349,4 +349,4 @@ render();cloudSync();
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // фоновая подгрузка 3D после первого экрана (если нет режима экономии трафика)
 setTimeout(()=>{try{if(!(navigator.connection&&navigator.connection.saveData))load3D().catch(()=>{})}catch(e){}},900);
-setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}},1300);
+setTimeout(()=>{const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),1100)}},(()=>{try{if(localStorage.getItem('fp_seen')){return 650}localStorage.setItem('fp_seen','1')}catch(e){}return 1500})());
