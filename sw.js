@@ -2,7 +2,7 @@
    - index.html и manifest.json: сеть сначала (чтобы обновления доходили), кэш как запасной вариант
    - остальные файлы приложения: из кэша сразу, в фоне обновляются (stale-while-revalidate)
    Версия в CACHE меняется при релизе, старые кэши удаляются. */
-const CACHE='lw-v2';
+const CACHE='forma-v4';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
   if(req.method!=='GET')return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;               // сторонние (telegram.org) не трогаем
-  if(!/\.(html|js|css|glb|fbx|json|png|svg)$/.test(url.pathname)&&!url.pathname.endsWith('/'))return;
+  if(!/\.(html|js|css|glb|fbx|json|png|svg|woff2)$/.test(url.pathname)&&!url.pathname.endsWith('/'))return;
   const isDoc=req.mode==='navigate'||url.pathname.endsWith('.html')||url.pathname.endsWith('/')||url.pathname.endsWith('manifest.json');
   e.respondWith((async()=>{
     const cache=await caches.open(CACHE);

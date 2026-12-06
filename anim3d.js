@@ -9,7 +9,7 @@ const CAM={ // цель камеры и дистанция по упражнен
   bench:{tx:-25,ty:50,d:300},pullup:{tx:0,ty:120,d:400},bridge:{tx:-10,ty:30,d:280},
   ohp:{tx:0,ty:105,d:380},curl:{tx:0,ty:90,d:320},row:{tx:0,ty:70,d:320},calf:{tx:0,ty:80,d:330}
 };
-const GOLD=0xf5b301;
+const GOLD=0xd4ff4f;
 
 function Athlete3D(key,opts={}){
   const T=THREE,Y=new T.Vector3(0,1,0),Zax=new T.Vector3(0,0,1);
@@ -20,11 +20,11 @@ function Athlete3D(key,opts={}){
   const sun=new T.DirectionalLight(0xffffff,1.25);sun.position.set(160,320,240);sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);const sc=sun.shadow.camera;sc.left=-230;sc.right=230;sc.top=260;sc.bottom=-120;sc.near=50;sc.far=900;sun.shadow.bias=-0.0006;scene.add(sun);
   const rim=new T.DirectionalLight(GOLD,.9);rim.position.set(-220,160,-200);scene.add(rim);
-  const rim2=new T.DirectionalLight(0xc8102e,.45);rim2.position.set(240,80,-160);scene.add(rim2);
+  const rim2=new T.DirectionalLight(0x34353b,.45);rim2.position.set(240,80,-160);scene.add(rim2);
   // --- пол
   const floor=new T.Mesh(new T.CircleGeometry(300,64),new T.MeshStandardMaterial({color:0x23232d,roughness:.9,metalness:.05}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-  const ring=new T.Mesh(new T.RingGeometry(168,172,96),new T.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.55,side:T.DoubleSide}));
+  const ring=new T.Mesh(new T.RingGeometry(168,172,96),new T.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.4,side:T.DoubleSide}));
   ring.rotation.x=-Math.PI/2;ring.position.y=.2;scene.add(ring);
   const mat=(c,r=.55,m=0)=>new T.MeshPhysicalMaterial({color:c,roughness:r,metalness:m,clearcoat:.35,clearcoatRoughness:.5});
   const SKIN=0xa9714a; // тёмный загар
@@ -54,7 +54,7 @@ function Athlete3D(key,opts={}){
   const dyn=new T.Group();scene.add(dyn);
   const cableM=seg(.7,.7,steel,dyn),cbarM=new T.Mesh(new T.CylinderGeometry(1.5,1.5,86,14),steel);cbarM.rotation.x=Math.PI/2;cbarM.castShadow=true;dyn.add(cbarM);
   cableM.visible=false;cbarM.visible=false;
-  const roller=new T.Mesh(new T.CylinderGeometry(5,5,44,16),mat(0xc8102e,.5,.2));roller.rotation.x=Math.PI/2;roller.castShadow=true;roller.visible=false;dyn.add(roller);
+  const roller=new T.Mesh(new T.CylinderGeometry(5,5,44,16),mat(0x34353b,.5,.2));roller.rotation.x=Math.PI/2;roller.castShadow=true;roller.visible=false;dyn.add(roller);
   const plat=new T.Mesh(new T.BoxGeometry(5,60,76),mat(0x3a3a46,.5,.6));plat.castShadow=true;plat.visible=false;dyn.add(plat);
   const dbs=[0,1].map(()=>{const g=new T.Group();const h=new T.Mesh(new T.CylinderGeometry(1.6,1.6,14,12),steel);h.rotation.z=Math.PI/2;g.add(h);
     [-1,1].forEach(k=>{const hd=new T.Mesh(new T.CylinderGeometry(6,6,6,20),plateM);hd.rotation.z=Math.PI/2;hd.position.x=k*8;hd.castShadow=true;g.add(hd)});g.visible=false;dyn.add(g);return g});
@@ -62,7 +62,7 @@ function Athlete3D(key,opts={}){
   const barM=add(new T.Mesh(new T.CylinderGeometry(1.5,1.5,230,16),steel),bar);barM.rotation.x=Math.PI/2;
   [-1,1].forEach(s=>{
     [[84,4.5,22],[90.5,3.5,17],[96,2.6,12]].forEach(([z,t,r],i)=>{
-      const p=add(new T.Mesh(new T.CylinderGeometry(r,r,t,40),i===0?plateM:mat(i===1?0xc8102e:0x2a2a33,.45,.5)),bar);p.rotation.x=Math.PI/2;p.position.z=s*z;
+      const p=add(new T.Mesh(new T.CylinderGeometry(r,r,t,40),i===0?plateM:mat(i===1?0x34353b:0x2a2a33,.45,.5)),bar);p.rotation.x=Math.PI/2;p.position.z=s*z;
       const e=add(new T.Mesh(new T.TorusGeometry(r-.6,.7,8,40),gold),bar);e.position.z=s*(z+s*t/2);
     });
     const c=add(new T.Mesh(new T.CylinderGeometry(3.2,3.2,5,16),steel),bar);c.rotation.x=Math.PI/2;c.position.z=s*79;
@@ -71,7 +71,7 @@ function Athlete3D(key,opts={}){
   function buildProps(P){
     if(propsBuilt)return;propsBuilt=true;
     const box=(w,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(c,.6,.2));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;props.add(m);return m};
-    if(P.bench){box(140,10,36,0x1d1d24,-25,22,0);box(138,3,34,0xc8102e,-25,27.5,0);
+    if(P.bench){box(140,10,36,0x1d1d24,-25,22,0);box(138,3,34,0x34353b,-25,27.5,0);
       [-85,35].forEach(x=>[-14,14].forEach(z=>box(5,17,5,0x3a3a46,x,8.5,z)));
       [-1,1].forEach(s=>{box(6,120,6,0x2b2b34,-72,60,s*55);box(18,5,6,GOLD,-72,56,s*55);box(34,5,6,0x2b2b34,-72,2,s*55)});}
     if(P.pullbar){const b=P.hand.y;
@@ -79,14 +79,14 @@ function Athlete3D(key,opts={}){
       const br=new T.Mesh(new T.CylinderGeometry(1.9,1.9,215,18),steel);br.rotation.x=Math.PI/2;br.position.set(0,b,0);br.castShadow=true;props.add(br);
       box(10,6,230,0x2b2b34,0,b+30,0);}
     if(P.incline){const a=30*Math.PI/180,pad=box(130,9,34,0x1d1d24,0,0,0);pad.rotation.z=-a;pad.position.set(-30,38,0);
-      const red=box(128,3,32,0xc8102e,0,0,0);red.rotation.z=-a;red.position.set(-30+Math.sin(a)*5,38+Math.cos(a)*5,0);
+      const red=box(128,3,32,0x34353b,0,0,0);red.rotation.z=-a;red.position.set(-30+Math.sin(a)*5,38+Math.cos(a)*5,0);
       const seat=box(30,9,34,0x1d1d24,6,26,0);[-1,1].forEach(z=>box(5,28,5,0x3a3a46,-50,14,z*12));box(5,26,5,0x3a3a46,8,13,0);
       [-1,1].forEach(sd=>{box(6,150,6,0x2b2b34,-56,75,sd*58);box(18,5,6,GOLD,-56,95,sd*58)});}
     if(P.legpress){const rs=box(40,10,34,0x1d1d24,-30,24,0);rs.position.set(-31,30,0);
       const pad=box(70,9,34,0x1d1d24,0,0,0);pad.rotation.z=50*Math.PI/180;pad.position.set(-38,58,0);
-      const red=box(68,3,32,0xc8102e,0,0,0);red.rotation.z=50*Math.PI/180;red.position.set(-38+Math.sin(50*Math.PI/180)*5,58+Math.cos(50*Math.PI/180)*5,0);
+      const red=box(68,3,32,0x34353b,0,0,0);red.rotation.z=50*Math.PI/180;red.position.set(-38+Math.sin(50*Math.PI/180)*5,58+Math.cos(50*Math.PI/180)*5,0);
       [-1,1].forEach(sd=>{const rail=box(190,5,6,0x2b2b34,0,0,0);rail.rotation.z=45*Math.PI/180;rail.position.set(40,80,sd*44);box(6,60,6,0x2b2b34,-60,30,sd*44);box(6,30,6,0x2b2b34,120,15,sd*44)});}
-    if(P.bench2){box(46,38,36,0x1d1d24,-62,19,0);box(44,3,34,0xc8102e,-62,38.5,0)}
+    if(P.bench2){box(46,38,36,0x1d1d24,-62,19,0);box(44,3,34,0x34353b,-62,38.5,0)}
     if(P.dipbar){[-1,1].forEach(s=>{const br=new T.Mesh(new T.CylinderGeometry(1.9,1.9,76,16),steel);br.rotation.z=Math.PI/2;br.position.set(0,112,s*26);br.castShadow=true;props.add(br);
       box(7,112,7,0x2b2b34,-36,56,s*26);box(30,5,30,0x2b2b34,-36,2,s*26)});}
     if(P.seat){box(34,10,34,0x1d1d24,-10,40,0);box(8,40,8,0x2b2b34,-10,20,0);

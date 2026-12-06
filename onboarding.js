@@ -131,9 +131,11 @@ function chatScreen(){
   if(c.phase==='analyze')return `<div class="chat"><div class="hero"><h1 class="q">Собираю твой план</h1></div><div class="card" id="anal"><div class="anl" data-i="0">Подбираю программу под ${c.a.days.length} ${plural(c.a.days.length,['день','дня','дней'])} в неделю</div><div class="anl" data-i="1">Проверяю ограничения и время</div><div class="anl" data-i="2">Добавляю кардио</div><div class="anl" data-i="3">Считаю калории и белок</div></div></div>`;
   if(c.phase==='reveal')return revealScreen();
   const vis=cqVisible(),q=vis[c.i]||vis[0],N=vis.length;
-  if(!c.welcomed&&c.i===0)return `<div class="chat"><div class="brandmark">${BRAND.name}</div><div class="hero"><h1 class="q">Личный план тренировок, который учитывает твою жизнь</h1><div class="tr">Отвечу на ${N} коротких вопросов, и ты получишь план с силовыми, кардио и питанием. План основан на исследованиях, а не на модных схемах.</div></div>
-   <div class="card"><b>Что внутри</b><ul class="clean"><li>Тренировки под твои дни и время</li><li>Кардио, которое подходит именно тебе</li><li>Калории и белок под цель</li><li>Подсказки веса и 3D-техника</li></ul></div>
-   <button class="btn xl" id="cstart">Начать · ${Math.max(1,Math.round(N/4))} минуты</button><div class="hint" style="text-align:center;margin-top:10px">Приложение не заменяет врача. Данные остаются у тебя.</div></div>`;
+  if(!c.welcomed&&c.i===0){const demo={sched:{1:{type:'strength'},2:{type:'cardio'},3:{type:'strength'},4:{type:'cardio'},5:{type:'strength'},6:{type:'rest'},7:{type:'rest'}}};
+   return `<div class="chat welcome"><h1 class="welcome-h">Личный план тренировок под твою жизнь</h1><div class="hint" style="font-size:15px">Ответь на ${N} коротких вопросов. План основан на исследованиях, а не на модных схемах.</div>
+   <div class="card demo" aria-hidden="true">${weekStrip(demo,false)}</div>
+   <div class="steps3"><div><b>01</b>Силовые под твои дни и время</div><div><b>02</b>Кардио, которое подойдёт именно тебе</div><div><b>03</b>Калории и белок под цель</div></div>
+   <button class="btn xl" id="cstart">Начать · ${Math.max(1,Math.round(N/4))} минуты</button><div class="hint" style="text-align:center;margin-top:12px">Приложение не заменяет врача. Данные остаются у тебя.</div></div>`}
   const v=c.a[q.id];
   const react=(c.last&&REACT[c.last.id]&&REACT[c.last.id][c.last.v])||'';
   let body='';

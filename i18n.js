@@ -198,6 +198,11 @@ PAT.push(
  [/^(.+), т(вой план готов)$/,(m,n)=>`${n}, your plan is ready`],[/^(.+), твой план готов$/,(m,n)=>`${n}, your plan is ready`],
  [/^(Доброй ночи|Доброе утро|Добрый день|Добрый вечер), (.+)$/,(m,g,n)=>({'Доброй ночи':'Good night','Доброе утро':'Good morning','Добрый день':'Good afternoon','Добрый вечер':'Good evening'}[g])+', '+n]
 );
+
+Object.assign(EN,{'Личный план тренировок под твою жизнь':'A personal training plan for your life','Силовые под твои дни и время':'Strength on your days and time','Кардио, которое подойдёт именно тебе':'Cardio that suits you','Калории и белок под цель':'Calories and protein for your goal','Цели':'Goals','План':'Plan'});
+PAT.push([/^Ответь на (\d+) коротких вопросов\. План основан на исследованиях, а не на модных схемах\.$/,(m,n)=>`Answer ${n} short questions. The plan is built on research, not on fads.`],
+ [/^(\d+) из (\d+) занятий(?:\. (.+))?$/,(m,a,b,r)=>`${a} of ${b} sessions`+(r?'. '+tr(r):'')],
+ [/^Серия: (\d+) \S+ подряд\.( Один пропуск прощён\.)?$/,(m,n,f)=>`Streak: ${n} ${n==1?'week':'weeks'} in a row.`+(f?' One miss forgiven.':'')]);
 const EN2={};Object.keys(EN).forEach(k=>{const k2=k.replace(/^[^\p{L}\p{N}«"(]+/u,'');if(k2&&!(k2 in EN2))EN2[k2]=EN[k].replace(/^[^\p{L}\p{N}«"(]+/u,'')});
 function tr(s){
   if(LANG!=='en'||!s)return s;

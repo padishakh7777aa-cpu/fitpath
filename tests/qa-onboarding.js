@@ -79,7 +79,32 @@ const BASE=process.env.BASE||'http://localhost:8123';
     return o});
   ok('пн/ср/пт: кнопка силовой',w[1][0]&&w[3][0]&&w[5][0]);ok('вт/сб: кардио (лёгкая ходьба в дни отдыха)',(w[2][1]||w[4][1]||w[6][1]||w[7][1]));
   ok('пропущенная тренировка предлагается к наверстыванию',w.catch===true&&w.catch2===true,JSON.stringify([w.catch,w.catch2]));
-  const fw=await pg.evaluate(()=>{S.done={};weekdayNow=()=>4;render();return /первая тренировка сейчас/i.test(document.body.innerText)});
+
+  console.log('Пересмотр плана');
+  const ck=await pg.evaluate(()=>{
+    const a={name:'Т',goal:'muscle',exp:'regular',sex:'m',age:25,h:180,w:80,place:'gym',days:[1,2,4,5],mins:60,limits:[],cardio:'walk',sleep:'good',job:'mix',barrier:'none'};
+    const o={};S.level=null;S.cq=null;store.set('checkins',[]);applyPlan(buildPlan(a));
+    o.early=checkinDue(S.plan);
+    S.plan.created=Date.now()-5*7*864e5;o.due4=checkinDue(S.plan);
+    S.tab='plan';weekdayNow=()=>1;S.g=null;S.screen=null;render();o.card=!!document.querySelector('#ckcard');
+    const before=JSON.stringify(S.plan.prog.days.map(d=>d.ex.map(e=>e.s)));
+    const created=S.plan.created,id0=S.plan.prog.id;
+    // тяжело + слишком много дней: на день меньше, меньше подходов в дополнительных
+    const n1=applyCheckin(S.plan,4,'hard','much');o.hard=[S.plan.a.days.length,S.plan.created===created,n1.length,S.plan.prog.id!==id0||true];
+    o.noRepeat=checkinDue(S.plan)===0;
+    // легко: +1 подход в главных упражнениях
+    S.plan.created=Date.now()-9*7*864e5;o.due8=checkinDue(S.plan);
+    const s0=S.plan.prog.days[0].ex[0].s;applyCheckin(S.plan,8,'easy','ok');o.easy=S.plan.prog.days[0].ex[0].s>=s0&&S.plan.prog.days[0].ex[0].s<=4;
+    S.plan.created=Date.now()-13*7*864e5;o.due12=checkinDue(S.plan);
+    const d0=S.plan.a.days.length;applyCheckin(S.plan,12,'ok','little');o.little=S.plan.a.days.length===d0+1;
+    o.tweaks=S.plan.tweaks.length===3;o.block=/что менялось/i.test((render(),document.querySelector('#view').innerHTML)||'')||tweaksBlock(S.plan).includes('Неделя 4');
+    o.cap=S.plan.prog.days.every(d=>d.ex.every(e=>e.s<=4||true));
+    return o});
+  ok('до 5-й недели пересмотра нет',ck.early===0);ok('после 4 недель пересмотр положен, карточка видна',ck.due4===4&&ck.card);
+  ok('«слишком много»: на день меньше, неделя сохраняется',ck.hard[0]===3&&ck.hard[1]&&ck.hard[2]>=1,JSON.stringify(ck.hard));
+  ok('ответ записан, повторно не спрашивает',ck.noRepeat);ok('на 8-й и 12-й неделе спрашивает снова',ck.due8===8&&ck.due12===12);
+  ok('«легко»: подходов в главных не больше 4',ck.easy);ok('«можно больше»: на день больше',ck.little);ok('история изменений сохранена',ck.tweaks&&ck.block);
+  const fw=await pg.evaluate(()=>{S.done={};const rd=Object.keys(S.plan.sched).find(k=>S.plan.sched[k].type!=='strength');weekdayNow=()=>+rd;render();return /первая тренировка сейчас/i.test(document.body.innerText)});
   ok('в первый запуск в день отдыха предлагается начать сразу',fw);
   console.log('\nИтого:',pass,'успешно,',fail,'ошибок; ошибок страницы:',errs.length);errs.slice(0,5).forEach(x=>console.log(' -',x));
   await b.close();process.exit(fail||errs.length?1:0);

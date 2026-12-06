@@ -16,7 +16,7 @@ function todayCard(p){
   if(S.g)return `<div class="card cta"><div class="hint">Ты в процессе</div><h1 style="margin:2px 0 8px">${guideDay(S.g).n}</h1><button class="btn xl" id="gresume">Продолжить тренировку</button></div>`;
   if(s.type==='strength'){
     const D=P.days[s.dayIdx]||P.days[0];
-    if(slotDone(s,d))return `<div class="card cta"><div class="ok-ic">${ic('check',28)}</div><h1 style="margin:6px 0 2px">Сегодня всё</h1><div class="hint">Мышцы растут на отдыхе. Следующая тренировка: ${nextPlanned(p)}.</div></div>`;
+    if(slotDone(s,d))return `<div class="card cta rest"><div class="ok-ic">${ic('check',28)}</div><h1 style="margin:6px 0 2px">Сегодня всё</h1><div class="hint">Мышцы растут на отдыхе. Следующая тренировка: ${nextPlanned(p)}.</div></div>`;
     return `<div class="card cta"><div class="hint">Сегодня · силовая</div><h1 style="margin:2px 0 4px">${D.n}</h1>
      <div class="hint">${D.focus} · ${D.ex.length} ${plural(D.ex.length,['упражнение','упражнения','упражнений'])} · около ${dayMinutes(D)} минут</div>
      <div class="hint" style="margin:6px 0 12px">${D.ex.slice(0,4).map(e=>exName(e.id)).join(' · ')}${D.ex.length>4?' …':''}</div>
@@ -24,11 +24,11 @@ function todayCard(p){
   }
   if(s.type==='cardio'){
     const c=cardioSlot(p,d);
-    if(slotDone(s,d))return `<div class="card cta"><div class="ok-ic">${ic('check',28)}</div><h1 style="margin:6px 0 2px">Кардио сделано</h1><div class="hint">Следующая тренировка: ${nextPlanned(p)}.</div></div>`;
+    if(slotDone(s,d))return `<div class="card cta rest"><div class="ok-ic">${ic('check',28)}</div><h1 style="margin:6px 0 2px">Кардио сделано</h1><div class="hint">Следующая тренировка: ${nextPlanned(p)}.</div></div>`;
     return `<div class="card cta"><div class="hint">Сегодня · ${s.bonus?'лёгкая ходьба':'кардио'}</div><h1 style="margin:2px 0 4px">${c.label}</h1><div class="hint">${c.min} минут. ${c.preset==='hiit'?'4 раза по 3 минуты тяжело, между ними 2 минуты легко.':'Темп, при котором можешь говорить фразами.'}</div>
      <button class="btn xl" style="margin-top:12px" data-cardio="${c.preset}" data-label="${c.label}">Начать кардио</button></div>`;
   }
-  return `<div class="card cta"><div class="hint">Сегодня · отдых</div><h1 style="margin:2px 0 4px">День восстановления</h1><div class="hint">${p.a.sleep==='low'?'Ты спишь меньше 6 часов: сон сейчас даст больше, чем ещё одна тренировка.':'Мышцы растут между тренировками. Лёгкая прогулка поможет, но не обязательна.'}</div>
+  return `<div class="card cta rest"><div class="hint">Сегодня · отдых</div><h1 style="margin:2px 0 4px">День восстановления</h1><div class="hint">${p.a.sleep==='low'?'Ты спишь меньше 6 часов: сон сейчас даст больше, чем ещё одна тренировка.':'Мышцы растут между тренировками. Лёгкая прогулка поможет, но не обязательна.'}</div>
    <button class="btn ghost" style="margin-top:12px" data-cardio="walk" data-label="Лёгкая прогулка">Прогулка 20 минут</button></div>`;
 }
 function catchUpCard(p){
@@ -48,17 +48,22 @@ function planDetails(p){
    ${P.days.map((d,i)=>`<div style="margin-top:10px"><b>${d.n}</b> <span class="hint">· ${d.focus}, ${dayMinutes(d)} мин</span><div class="hint">${d.ex.map(e=>hasAnim(e.id)?`<a href="#" data-ex="${e.id}" style="color:var(--accent);text-decoration:none">${exName(e.id)}</a>`:exName(e.id)).join(' · ')}</div></div>`).join('')}
    <h2 style="margin-top:14px">Почему именно так</h2><ul class="clean">${p.reasons.map(x=>`<li>${x.t}</li>`).join('')}</ul>
    <p class="hint"><b>Как растёт нагрузка:</b> ${plain(P.prog)}</p>
-   <button class="btn ghost small" id="rebuild" style="margin-top:8px">Пересобрать план</button></details>`;
+   ${tweaksBlock(p)}<button class="btn ghost small" id="rebuild" style="margin-top:8px">Пересобрать план</button></details>`;
 }
 function planScreen(){
   if(!S.plan||S.progPick)return legacyPlanScreen();
   const p=S.plan,ws=weeklyStreak(),d=weekdayNow(),sd=Object.keys(p.sched).filter(k=>p.sched[k].type==='strength'),done=Object.keys(p.sched).filter(k=>slotDone(p.sched[k],+k)&&p.sched[k].type!=='rest').length,total=Object.values(p.sched).filter(s=>s.type!=='rest').length;
   const name=(p.a.name||'').trim();
-  return `${enBanner()}<div class="row sb" style="margin:2px 0 6px"><b>${greeting().replace(/!$/,'')}${''}</b><span class="streak" title="Серия недель подряд">${ws.n} ${plural(ws.n,['неделя','недели','недель'])}</span></div>
+  const dt=new Date().toLocaleDateString(LANG==='en'?'en-US':'ru-RU',{weekday:'long',day:'numeric',month:'long'});
+  return `${enBanner()}<div class="headrow"><span class="eyebrow">${dt}</span><span class="streak" title="Серия недель подряд">${ws.n} ${plural(ws.n,['неделя','недели','недель'])}</span></div>
+  <div class="hello">${greeting().replace(/!$/,'')}</div>
   ${adaptBanners()}${trialBanner()}
-  ${todayCard(p)}${catchUpCard(p)}
-  <div class="card"><div class="row sb"><b>Эта неделя</b><span class="hint">${done} из ${total}</span></div>${weekStrip(p,true)}<div class="hint" style="margin-top:8px">${ws.n?`Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.${ws.frozen?' Один пропуск прощён.':''}`:'Выполни '+weekNeed()+' '+plural(weekNeed(),['тренировку','тренировки','тренировок'])+' на неделе, чтобы начать серию.'}</div></div>
-  ${questCard()}${challengeCard()}${fitCard()}
+  ${todayCard(p)}${catchUpCard(p)}${checkinCard(p)}
+  <h2>Эта неделя</h2>
+  <div class="card">${weekStrip(p,true)}<div class="hint" style="margin-top:12px">${done} из ${total} занятий${ws.n?`. Серия: ${ws.n} ${plural(ws.n,['неделя','недели','недель'])} подряд.${ws.frozen?' Один пропуск прощён.':''}`:`. Выполни ${weekNeed()} ${plural(weekNeed(),['тренировку','тренировки','тренировок'])}, чтобы начать серию.`}</div></div>
+  <h2>Цели</h2>
+  <div class="card grp">${questCard()}${challengeCard()}${fitCard()}</div>
+  <h2>План</h2>
   ${planDetails(p)}${pauseButton()}
   <div class="quote">${quoteOfDay()[1]}</div>`;
 }
@@ -69,7 +74,7 @@ function bindHome(){
   const gr=$('#gresume');if(gr)gr.onclick=()=>{hap();S.screen='guide';render()};
   document.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{hap();S.tab=c.dataset.go;render()});
   const rb=$('#rebuild');if(rb)rb.onclick=()=>{if(!confirm('Пересобрать план? История тренировок сохранится.'))return;S.cq={i:0,a:JSON.parse(JSON.stringify(S.plan.a)),welcomed:true,show:true};S.level=null;render()};
-  bindAdapt();
+  bindAdapt();bindCheckin();
   const cx=$('#chalx');if(cx)cx.onclick=()=>{const c=incomingChallenge();if(c){store.set('chal',{...c,hidden:true});render()}};
   const eb=$('#enbnx');if(eb)eb.onclick=()=>{store.set('enbn',true);$('#enbn').remove()};
   const tp=$('#paybtn');if(tp)tp.onclick=()=>openPaywall();
