@@ -16,9 +16,9 @@ const run=(t,base)=>new Promise(res=>{
 });
 srv.listen(0,async()=>{
   const base='http://localhost:'+srv.address().port;const bad=[];
-  for(const t of list){
+  for(const t of list.filter(t=>!process.env.ONLY||process.env.ONLY.split(',').includes(t))){
     const r=await run(t,base),tail=r.out.trim().split('\n').slice(-1)[0];
-    console.log((r.code===0?'✔ ':'✘ ')+t.padEnd(16)+tail);if(r.code!==0){bad.push(t);console.log(r.err.split('\n').slice(0,6).join('\n'))}
+    console.log((r.code===0?'✔ ':'✘ ')+t.padEnd(16)+tail);if(process.env.ONLY)console.log(r.out);if(r.code!==0){bad.push(t);console.log(r.err.split('\n').slice(0,6).join('\n'))}
   }
   srv.close();console.log(bad.length?'\nУпали: '+bad.join(', '):'\nВсе проверки пройдены');process.exit(bad.length?1:0);
 });

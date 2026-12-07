@@ -26,5 +26,14 @@ const EXV={
  legext:{id:'90q3AHfoAaw',title:"Разгибание ног в тренажере - Техника. Накачать ноги",author:"Кузница Спорта",reviewed:false},
  legcurl:{id:'IY_s_ZS4ZIY',title:"Сгибание Ног Сидя в Тренажере",author:"Geography Fitness",reviewed:false},
  facepull:{id:'YwZk6pkIq2w',title:"High Face Pull (Высокая тяга к лицу с канатом)",author:"PHYSICAL TRAINING",reviewed:false},
- ohext:{id:'3wRgW4vezgU',title:"Французский жим гантели из-за головы.",author:"Train Hard",reviewed:false}
+ ohext:{id:'3wRgW4vezgU',title:"Французский жим гантели из-за головы.",author:"Train Hard",reviewed:false},
+ rowtable:{id:'JU4ig_3UyQ4',title:"Австралийские подтягивания (горизонтальные) техника выполнения упражнения",author:"iq-body.ru - Ваш личный инструмент построения тела",reviewed:false},
+ inclpush:{id:'s-tbDKMvxCQ',title:"Отжимания от дивана",author:"Gym Balance",reviewed:false},
+ bulg:{id:'alM4hjqfOoE',title:"БОЛГАРСКИЕ ПРИСЕДАНИЯ (Выпады). Правильная техника | Михаил Смалько",author:"Михаил Смалько",reviewed:false},
+ slbridge:{id:'dtWBAJbuuKg',title:"Упражнение Ягодичный мост на одной ноге. Как делать правильно",author:"iq-body.ru - Ваш личный инструмент построения тела",reviewed:false},
+ superman:{id:'O45VWmcWojA',title:"Лодочка / Супермен  —  Разбор ТЕХНИКИ Упражнения",author:"Максим Шутко",reviewed:false},
+ sidepl:{id:'a0-gZRSrzOY',title:"Боковая планка - обучение технике",author:"Реабилитолог Валентина Юдакова  ",reviewed:false},
+ diamond:{id:'HdaAcRnZyUk',title:"Алмазные отжимания. Упражнение для тренировки грудных мышц и трицепса",author:"P4P & Ясный",reviewed:false},
+ stepup:{id:'u16vBAp94_0',title:"Упражнения для ягодиц: Step Ups",author:"P4P Russian",reviewed:false},
+ deadbug:{id:'w3d8lKDXUVs',title:"ЛФК упражнение Мертвый жук. Техника выполнения, кому и зачем делать.",author:"Andre Power Life",reviewed:false}
 };

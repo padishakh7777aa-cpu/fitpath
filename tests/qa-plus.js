@@ -96,7 +96,7 @@ const BASE=process.env.BASE||'http://localhost:8123';
   ok('импорт CSV кардио (плохие строки пропущены)',r.impCsv[0]&&r.impCsv[1]===3,JSON.stringify(r.impCsv));ok('мусор отвергается',r.impBad.every(x=>x===false),JSON.stringify(r.impBad));ok('CSV-экспорт с заголовками',r.csv);
   ok('импорт отбрасывает опасные ключи журнала',r.evilKey);ok('имена и неизвестные упражнения очищаются от разметки',r.names.every(Boolean)&&r.exNameSafe);
   console.log('Особые программы и экраны');
-  ok('4 особые программы',r.special.length===4,r.special.join(','));ok('рекомендации не включают особые',r.recNoSpecial);
+  ok('5 особых программ',r.special.length===5,r.special.join(','));ok('рекомендации не включают особые',r.recNoSpecial);
   ok('главный экран: пауза и квест',r.home);ok('библиотека: особые случаи и «Женщинам»',r.lib);ok('питание: меню и покупки',r.food);ok('о приложении: импорт и язык',r.about);ok('прогресс: разбор недели',r.prog);
   console.log('\nИтого:',pass,'успешно,',fail,'ошибок; ошибок страницы:',errs.length);errs.slice(0,5).forEach(x=>console.log(' -',x));
   await b.close();process.exit(fail||errs.length?1:0);

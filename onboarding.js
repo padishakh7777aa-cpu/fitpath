@@ -23,7 +23,8 @@ const CQ=[
  {id:'sex',t:'Твой пол',sub:'Нужен только для расчёта калорий.',opts:()=>[['m','Мужской'],['f','Женский']]},
  {id:'age',t:'Сколько тебе лет?',sub:'Приложение для взрослых, от 18 лет.',type:'num',keys:[['age','лет',18,80,[-1,1,5],25]]},
  {id:'body',t:'Рост и вес',sub:'Для расчёта нормы калорий и белка. Данные остаются у тебя.',type:'num',keys:[['h','Рост, см',140,215,[-1,1,5],175],['w','Вес, кг',40,190,[-1,1,5],70]]},
- {id:'place',t:'Где ты будешь тренироваться?',sub:'От этого зависят упражнения.',opts:()=>[['gym','В зале','Есть штанга, тренажёры, гантели'],['home','Дома без инвентаря','Только вес тела, пол и стул']]},
+ {id:'place',t:'Где ты будешь тренироваться?',sub:'От этого зависят упражнения.',opts:()=>[['gym','В зале','Есть штанга, тренажёры, гантели'],['home','Дома','Без гантелей и тренажёров: вес тела, стул, стол']]},
+ {id:'gear',t:'Что есть дома?',sub:'От этого зависит, как нагрузить спину.',skip:a=>a.place!=='home',opts:()=>[['bar','Турник или перекладина','Можно подтягиваться и тянуть к себе'],['table','Крепкий тяжёлый стол','Тяга лёжа под столом'],['none','Ничего из этого','Спину нагрузим мягче']]},
  {id:'days',t:'В какие дни тебе удобно?',sub:'Выбери от 2 до 6 дней. Новичку для старта хватает трёх.',type:'days'},
  {id:'mins',t:'Сколько времени на одну тренировку?',sub:'Подстрою число упражнений под это время.',opts:()=>[[20,'20 минут','Коротко и по делу'],[30,'30 минут'],[45,'45 минут','Золотая середина'],[60,'60 минут']]},
  {id:'limits',t:'Есть ли ограничения?',sub:'Можно выбрать несколько. Это нужно, чтобы подобрать безопасные варианты.',type:'multi',opts:()=>[['back','Спина'],['knees','Колени'],['shoulders','Плечи'],['heart','Сердце или давление'],['none','Нет ограничений']]},
@@ -63,9 +64,25 @@ function applyLimits(P,lim,reasons){
   if(lim.includes('shoulders'))reasons.push({t:'Из-за плеч убраны жим стоя и отжимания на брусьях. Это осторожная практика.'});
   if(lim.includes('heart'))reasons.push({t:'При сердце или давлении интервалов нет, нагрузка умеренная. Перед стартом обсуди план с врачом.'});
 }
+// Дом: подгоняем спину под то, что есть, и заменяем тренажёрные замены ограничений на домашние
+function applyHome(P,a,reasons){
+  const gear=a.gear||'none',lim=a.limits||[];
+  const swap=(from,to)=>P.days.forEach(d=>{d.ex=d.ex.map(e=>e.id===from?(to?{...e,id:to,note:''}:null):e).filter(Boolean);
+    const seen={};d.ex=d.ex.filter(e=>{const k=e.id;if(seen[k])return false;seen[k]=1;return true})});
+  if(gear!=='bar')swap('pullup','rowtable');
+  if(gear==='none'){swap('rowtable','superman');reasons.push({t:'Дома нет турника и крепкого стола, поэтому тяга заменена разгибанием спины на полу. Спина получит меньше нагрузки: с резинкой или столом будет лучше.'})}
+  else if(gear==='table')reasons.push({t:'Спину нагружает тяга лёжа под крепким столом. Проверь, что стол тяжёлый и не скользит.'});
+  else reasons.push({t:'Есть перекладина: спина получает тягу и подтягивания там, где это заложено программой.'});
+  if(lim.includes('knees')){swap('squat','bridge');swap('lunge','bridge');swap('bulg','slbridge');swap('stepup','slbridge');
+    reasons.push({t:'Из-за колен приседы, выпады и зашагивания заменены мостиками. Это осторожная практика.'})}
+  if(lim.includes('shoulders')){swap('diamond','inclpush');swap('pushup','inclpush');
+    reasons.push({t:'Из-за плеч отжимания идут от высокой опоры: так нагрузка на плечо ниже. Это осторожная практика.'})}
+  if(lim.includes('heart'))reasons.push({t:'При сердце или давлении интервалов нет, нагрузка умеренная. Перед стартом обсуди план с врачом.'});
+  if(lim.includes('back'))reasons.push({t:'При проблемах со спиной супермен и мёртвый жук делай в маленькой амплитуде. При боли пропусти и посоветуйся с врачом.'});
+}
 function pickBase(a){
   const n=a.days.length,lim=a.limits||[];
-  if(a.place==='home')return {id:'x-home3',why:'Дома без инвентаря: упражнения с весом тела, нагрузка растёт сложностью.',src:'sch2017load'};
+  if(a.place==='home')return a.exp==='regular'?{id:'x-home-adv',why:'Дома для опытных: одна нога, паузы, медленные повторы. Нагрузка растёт сложностью.',src:'sch2017load'}:{id:'x-home3',why:'Дома без инвентаря: вес тела, стул и стол. Нагрузка растёт сложностью упражнений.',src:'sch2017load'};
   if(lim.includes('back'))return {id:'x-back',why:'Из-за спины: без становой и тяги в наклоне, с опорой. Упражнения при боли в пояснице, вероятно, помогают (Cochrane 2021).',src:'hayden2021'};
   if(a.age>=40)return {id:'x-40',why:'После 40: умеренные веса, несколько подходов, баланс.',src:'lbm50'};
   if(a.exp==='break')return {id:'x-return',after:'b-fb3',why:'После перерыва: 4 недели мягкого входа, затем обычный план.',src:'detrain2022'};
@@ -76,7 +93,7 @@ function makeUserProg(baseId,a,reasons){
   const B=PROGS.find(p=>p.id===baseId),P=cloneP(B);
   const strengthN=Math.max(2,Math.min(a.days.length,B.freq));
   P.days=P.days.slice(0,strengthN);P.freq=strengthN;P.id='u-'+baseId;P.name='Твой силовой план';
-  applyLimits(P,a.limits||[],reasons);
+  if(B.id.startsWith('x-home'))applyHome(P,a,reasons);else applyLimits(P,a.limits||[],reasons);
   P.days=P.days.map(d=>fitDay(d,a.mins));P.fitMin=a.mins;
   return P;
 }
