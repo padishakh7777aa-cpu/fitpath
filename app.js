@@ -1,4 +1,4 @@
-const APP_VERSION='5.2.0';
+const APP_VERSION='5.2.1';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#08080a');tg.setBackgroundColor&&tg.setBackgroundColor('#08080a');}catch(e){}}
 const hap=t=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
@@ -254,7 +254,9 @@ function showCrash(e){
 }
 (function(){const _r=render;render=function(){try{_r()}catch(e){showCrash(e)}syncBack()}})();
 window.addEventListener('unhandledrejection',ev=>{try{console.warn('unhandled',ev.reason)}catch(_){}});
-render();cloudSync();
+// Первый рендер после загрузки всех скриптов: экраны используют функции из i18n.js и wow.js, которые подключены ниже
+const boot=()=>{render();cloudSync()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 // кэш для быстрых повторных запусков (где поддерживается)
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // убираем заставку

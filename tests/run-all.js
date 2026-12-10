@@ -6,7 +6,7 @@ const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jso
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(root,p);
   if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end('no')}
   r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
-const list=['qa-screens','qa-workouts','qa-telegram','qa-a11y','qa-onboarding','qa-wow','qa-coach','qa-video','qa-plus','qa-lang','qa-game','qa-fit','volume-audit','content-audit'];
+const list=['qa-screens','qa-workouts','qa-telegram','qa-a11y','qa-onboarding','qa-wow','qa-coach','qa-video','qa-plus','qa-lang','qa-game','qa-fit','qa-returning','volume-audit','content-audit'];
 // Тесты запускаются асинхронно: синхронный запуск заблокировал бы наш же сервер
 const run=(t,base)=>new Promise(res=>{
   const p=spawn('node',[path.join(__dirname,t+'.js')],{env:{...process.env,BASE:base,URL:base+'/index.html'},cwd:root});

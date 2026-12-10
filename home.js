@@ -54,7 +54,7 @@ function planScreen(){
   if(!S.plan||S.progPick)return legacyPlanScreen();
   const p=S.plan,ws=weeklyStreak(),d=weekdayNow(),sd=Object.keys(p.sched).filter(k=>p.sched[k].type==='strength'),done=Object.keys(p.sched).filter(k=>slotDone(p.sched[k],+k)&&p.sched[k].type!=='rest').length,total=Object.values(p.sched).filter(s=>s.type!=='rest').length;
   const name=(p.a.name||'').trim();
-  const dt=new Date().toLocaleDateString(LANG==='en'?'en-US':'ru-RU',{weekday:'long',day:'numeric',month:'long'});
+  const dt=new Date().toLocaleDateString((typeof LANG!=='undefined'&&LANG==='en')?'en-US':'ru-RU',{weekday:'long',day:'numeric',month:'long'});
   return `${enBanner()}<div class="headrow"><span class="eyebrow">${dt}</span><span class="streak" title="Серия недель подряд">${ws.n} ${plural(ws.n,['неделя','недели','недель'])}</span></div>
   <div class="hello rvw" role="heading" aria-level="2">${greeting().replace(/!$/,'')}</div>
   ${adaptBanners()}${trialBanner()}
