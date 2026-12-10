@@ -7,6 +7,7 @@ const SRC={
  sch2017vol:{t:'Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass. J Sports Sci, 2017.',u:'https://doi.org/10.1080/02640414.2016.1210197'},
  pelland:{t:'Pelland JC, Robinson ZP, Remmert JF и др. The resistance training dose-response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gain. Sports Med, 2026.'},
  sch2016freq:{t:'Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy. Sports Med, 2016.',u:'https://pubmed.ncbi.nlm.nih.gov/27102172/'},
+ who2020:{t:'World Health Organization. WHO guidelines on physical activity and sedentary behaviour, 2020 (Bull FC и др., Br J Sports Med, 2020).',u:'https://www.who.int/publications/i/item/9789240015128'},
  sch2019freq:{t:'Schoenfeld BJ, Grgic J, Krieger J. How many times per week should a muscle be trained to maximize muscle hypertrophy? J Sports Sci, 2019.',u:'https://pubmed.ncbi.nlm.nih.gov/30558493/'},
  robinson2024:{t:'Robinson ZP, Pelland JC, Remmert JF и др. Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions. Sports Med, 2024.'},
  sch2017load:{t:'Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res, 2017.',u:'https://pubmed.ncbi.nlm.nih.gov/28834797/'},

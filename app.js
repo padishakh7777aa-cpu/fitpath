@@ -1,4 +1,4 @@
-const APP_VERSION='5.1.0';
+const APP_VERSION='5.2.0';
 const tg=window.Telegram&&window.Telegram.WebApp;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#08080a');tg.setBackgroundColor&&tg.setBackgroundColor('#08080a');}catch(e){}}
 const hap=t=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(t||'light')}catch(e){}};

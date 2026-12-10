@@ -46,7 +46,7 @@ addEventListener('message',e=>{
 
   console.log('Старт и имя пользователя');
   const fc=async s=>{await fr().click(s);await pg.waitForTimeout(80)};
-  await fc('#cstart');await fc('[data-a="Тест"]');await fc('[data-a="muscle"]');await fc('[data-a="none"]');await fc('[data-a="m"]');await fc('#cnext');await fc('#cnext');await fc('[data-a="gym"]');await fc('#cnext');await fc('[data-a="45"]');await fc('[data-m="none"]');await fc('#cnext');await fc('[data-a="walk"]');await fc('[data-dv="good"]');await fc('[data-dv="mix"]');await fc('#cnext');await fc('[data-a="none"]');
+  await fc('#cstart');await fc('[data-a="Тест"]');await fc('[data-a="muscle"]');await fc('[data-a="none"]');await fc('[data-a="m"]');await fc('#cnext');await fc('#cnext');await fc('[data-a="gym"]');await fc('#cnext');await fc('[data-a="auto"]');await fc('[data-a="45"]');await fc('[data-m="none"]');await fc('#cnext');await fc('[data-a="walk"]');await fc('[data-dv="good"]');await fc('[data-dv="mix"]');await fc('#cnext');await fc('[data-a="none"]');
   await pg.waitForTimeout(3300);await fc('#cfinish');await pg.waitForTimeout(500);
   await fr().evaluate(()=>{weekdayNow=()=>1;render()});await pg.waitForTimeout(300);
   ok('приветствие содержит имя из Telegram',await fr().evaluate(()=>document.body.innerText.includes('Тест')));

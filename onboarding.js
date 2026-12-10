@@ -26,6 +26,7 @@ const CQ=[
  {id:'place',t:'Где ты будешь тренироваться?',sub:'От этого зависят упражнения.',opts:()=>[['gym','В зале','Есть штанга, тренажёры, гантели'],['home','Дома','Без гантелей и тренажёров: вес тела, стул, стол']]},
  {id:'gear',t:'Что есть дома?',sub:'От этого зависит, как нагрузить спину.',skip:a=>a.place!=='home',opts:()=>[['bar','Турник или перекладина','Можно подтягиваться и тянуть к себе'],['table','Крепкий тяжёлый стол','Тяга лёжа под столом'],['none','Ничего из этого','Спину нагрузим мягче']]},
  {id:'days',t:'В какие дни тебе удобно?',sub:'Выбери от 2 до 6 дней. Новичку для старта хватает трёх.',type:'days'},
+ {id:'style',t:'Как тебе удобнее тренироваться?',sub:'Выбери стиль. Если не знаешь, оставь «Подбери сам».',opts:()=>{const n=((S.cq&&S.cq.a.days)||[]).length;return [['auto','Подбери сам','Решу по твоему опыту и числу дней'],['full','Всё тело каждый раз','Каждая тренировка на все мышцы. Просто и подходит на 2–4 дня'],['ul','Верх и низ','Чередуем верх и низ тела. Лучше от 4 дней'+(n&&n<4?' (у тебя '+n+')':'')],['split','Каждый день своя часть тела','Грудь, спина, ноги, плечи. От 3 дней'+(n&&n<3?' (у тебя '+n+')':'')],['cardio','Больше кардио','Две короткие силовые, остальные дни кардио']]}},
  {id:'mins',t:'Сколько времени на одну тренировку?',sub:'Подстрою число упражнений под это время.',opts:()=>[[20,'20 минут','Коротко и по делу'],[30,'30 минут'],[45,'45 минут','Золотая середина'],[60,'60 минут']]},
  {id:'limits',t:'Есть ли ограничения?',sub:'Можно выбрать несколько. Это нужно, чтобы подобрать безопасные варианты.',type:'multi',opts:()=>[['back','Спина'],['knees','Колени'],['shoulders','Плечи'],['heart','Сердце или давление'],['none','Нет ограничений']]},
  {id:'cardio',t:'Какое кардио тебе ближе?',sub:'Кардио есть в каждом плане: оно укрепляет сердце. Выбери то, что не придётся терпеть.',opts:()=>[['walk','Быстрая ходьба'],['run','Лёгкий бег'],['bike','Велосипед'],['none','Не люблю кардио','Начнём с самого мягкого']]},
@@ -37,6 +38,7 @@ const tgName=()=>{try{return cleanName(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.
 const REACT={
  goal:{fat:'Хороший выбор. Ставка на силовые, ходьбу и умеренный дефицит: так уходит жир, а мышцы остаются.',tone:'Подтянутое тело — это мышцы плюс умеренный жир. Строим силу и добавляем кардио.',muscle:'Мышцы растут от регулярности, белка и сна. Это мы и заложим.',strength:'Сила растёт от тяжёлых подходов и достаточного отдыха между ними.',energy:'Силовые, кардио и сон вместе — самая надёжная основа для самочувствия.'},
  exp:{none:'Новичку для старта хватает трёх тренировок в неделю: техника и привычка важнее объёма.',break:'Вернёмся мягко: первые недели веса будут чуть ниже обычных.',regular:'Тогда будем двигаться по записям: вес растёт, когда ты закрываешь все повторы с запасом.'},
+ style:{auto:'Хорошо, подберу схему по твоему опыту и числу дней.',full:'Всё тело каждый раз: просто, и каждая группа работает несколько раз в неделю.',ul:'Верх и низ: объём делится, группа работает 2 раза в неделю.',split:'По группам мышц: каждый день своя цель. Главное не пропускать дни.',cardio:'Сделаю упор на кардио, но две короткие силовые оставлю: так советует ВОЗ.'},
  place:{home:'Дома тоже можно расти: нагрузка наращивается сложностью упражнений.',gym:'Зал даёт больше вариантов, подберу по твоему времени.'},
  barrier:{time:'Сделаю тренировки короче и уберу лишнее.',motivation:'Добавлю недельные цели и серию, которая прощает один пропуск.',know:'Всё покажу по шагам с видео и подскажу вес.',injury:'Выберу щадящие варианты и покажу, на что смотреть.',none:'Отлично, тогда без лишних поблажек.'}
 };
@@ -80,8 +82,28 @@ function applyHome(P,a,reasons){
   if(lim.includes('heart'))reasons.push({t:'При сердце или давлении интервалов нет, нагрузка умеренная. Перед стартом обсуди план с врачом.'});
   if(lim.includes('back'))reasons.push({t:'При проблемах со спиной супермен и мёртвый жук делай в маленькой амплитуде. При боли пропусти и посоветуйся с врачом.'});
 }
+const STYLE_LAB={full:'всё тело каждый раз',ul:'верх и низ',split:'по группам мышц',cardio:'больше кардио'};
+// Выбор схемы по стилю, который назвал человек. Возвращает null, если стиль не задан («подбери сам»)
+function pickByStyle(a){
+  const n=a.days.length,st=a.style||'auto',reg=a.exp==='regular';
+  const full=()=>reg?(n>=3?{id:'a-fb3',src:'sch2016freq'}:{id:'p-fb2',src:'sch2017vol'}):{id:'b-fb3',src:'sch2017vol'};
+  if(st==='full')return {...full(),why:'Ты выбрал «всё тело каждый раз»: каждая группа мышц работает 2–3 раза в неделю, это удобно и хорошо подходит на 2–4 дня (Schoenfeld 2016).'};
+  if(st==='ul'){
+    if(n<4)return {...full(),why:'Ты выбрал «верх и низ», но для него нужно 4 дня, а выбрано '+n+'. Поэтому всё тело: так каждая группа тоже работает 2–3 раза в неделю.'};
+    return {id:reg?(n>=5?'p-ul5':'a-ul4'):'b-ul4',src:'sch2016freq',why:'Верх и низ: каждая группа мышц работает 2 раза в неделю, а объём делится на несколько тренировок.'};
+  }
+  if(st==='split'){
+    if(n<3)return {...full(),why:'Ты выбрал сплит по группам мышц, но для него нужно хотя бы 3 дня, а выбрано '+n+'. Поэтому всё тело: на 2 дня это лучший вариант.'};
+    const id=n>=6?'a-ppl6':n===5?'a-bp5':n===4?'a-bp4':'a-ppl3';
+    return {id,src:'sch2019freq',why:'Каждый день своя часть тела. Исследования показывают, что при равном недельном объёме такая схема растит мышцы не хуже, чем всё тело (Schoenfeld 2019). Важно не пропускать дни: каждую группу тренируем '+(id==='a-ppl6'?'2':'1')+' '+(id==='a-ppl6'?'раза':'раз')+' в неделю.'};
+  }
+  return null;
+}
 function pickBase(a){
   const n=a.days.length,lim=a.limits||[];
+  if(a.style==='cardio'&&a.place!=='home'&&!lim.includes('back'))return {id:'x-cardio',why:'Ты хочешь больше кардио. Рекомендации ВОЗ: 150–300 минут активности в неделю и силовые минимум два дня, поэтому две короткие силовые остались, остальные дни кардио.',src:'who2020'};
+  const _sty=(a.place==='home'||lim.includes('back')||a.age>=40||a.exp==='break')?null:pickByStyle(a);
+  if(_sty)return _sty;
   if(a.place==='home')return a.exp==='regular'?{id:'x-home-adv',why:'Дома для опытных: одна нога, паузы, медленные повторы. Нагрузка растёт сложностью.',src:'sch2017load'}:{id:'x-home3',why:'Дома без инвентаря: вес тела, стул и стол. Нагрузка растёт сложностью упражнений.',src:'sch2017load'};
   if(lim.includes('back'))return {id:'x-back',why:'Из-за спины: без становой и тяги в наклоне, с опорой. Упражнения при боли в пояснице, вероятно, помогают (Cochrane 2021).',src:'hayden2021'};
   if(a.age>=40)return {id:'x-40',why:'После 40: умеренные веса, несколько подходов, баланс.',src:'lbm50'};
@@ -91,7 +113,7 @@ function pickBase(a){
 }
 function makeUserProg(baseId,a,reasons){
   const B=PROGS.find(p=>p.id===baseId),P=cloneP(B);
-  const strengthN=Math.max(2,Math.min(a.days.length,B.freq));
+  const strengthN=a.style==='cardio'?2:Math.max(2,Math.min(a.days.length,B.freq));
   P.days=P.days.slice(0,strengthN);P.freq=strengthN;P.id='u-'+baseId;P.name='Твой силовой план';
   if(B.id.startsWith('x-home'))applyHome(P,a,reasons);else applyLimits(P,a.limits||[],reasons);
   P.days=P.days.map(d=>fitDay(d,a.mins));P.fitMin=a.mins;
@@ -104,11 +126,12 @@ function pickStrengthDays(days,k){ // равномерно раскладыва�
 }
 function cardioFor(a,week){
   const lim=a.limits||[],noHard=lim.includes('knees')||lim.includes('heart')||a.age>=40,lab={walk:'Быстрая ходьба',run:'Лёгкий бег или ходьба',bike:'Велосипед',none:'Быстрая ходьба'}[a.cardio||'walk'];
-  const base=week<=2?'walk':'easy';
-  return {main:{preset:base,label:lab,min:base==='walk'?20:30},hiit:(!noHard&&week>=5)?{preset:'hiit',label:'Интервалы 4×3 минуты',min:30}:null};
+  const base=week<=2?'walk':'easy',cv=a.style==='cardio';
+  return {main:{preset:base,label:lab,min:base==='walk'?(cv?30:20):(cv?40:30)},hiit:(!noHard&&week>=5)?{preset:'hiit',label:'Интервалы 4×3 минуты',min:30}:null};
 }
 function buildPlan(a){
   const reasons=[],base=pickBase(a);reasons.push({t:base.why,src:base.src});
+  if(a.style&&a.style!=='auto'&&/^x-(home|return|back|40)/.test(base.id)&&base.id!=='x-cardio'){const why={home:'дома нужны упражнения с весом тела',return:'после перерыва нужен мягкий вход',back:'из-за спины нужны щадящие упражнения',40:'после 40 лет нужен умеренный объём'}[base.id.replace(/^x-(home).*/,'$1').replace('x-','')];reasons.push({t:'Стиль «'+STYLE_LAB[a.style]+'» пока отложен: '+(why||'нужна особая программа')+'. Вернёмся к нему при пересмотре плана.'})}
   const prog=makeUserProg(base.id,a,reasons),after=base.after?makeUserProg(base.after,a,[]):null;
   if(after)after.id='u-'+base.after;
   const n=prog.freq,sd=pickStrengthDays(a.days,n),cd=a.days.filter(d=>!sd.includes(d));
@@ -118,7 +141,7 @@ function buildPlan(a){
   // Кардио минимум 2 раза в неделю: если свободных выбранных дней мало, добавляем лёгкие прогулки в дни отдыха
   const free=[1,2,3,4,5,6,7].filter(d=>!a.days.includes(d));let bonusN=0;
   while(cd.length+bonusN<2&&free.length){const best=free.reduce((b,d)=>{const dist=Math.min(...Object.keys(sched).filter(k=>sched[k].type!=='rest').map(k=>Math.min(Math.abs(k-d),7-Math.abs(k-d))));return dist>b.dist?{d,dist}:b},{d:free[0],dist:-1}).d;free.splice(free.indexOf(best),1);sched[best]={type:'cardio',slot:'main',bonus:true};bonusN++}
-  const goalCardio={fat:150,tone:150,energy:150,muscle:100,strength:90}[a.goal]||150;
+  const goalCardio=a.style==='cardio'?200:({fat:150,tone:150,energy:150,muscle:100,strength:90}[a.goal]||150);
   const c=cardioFor(a,1),cn=cd.length+bonusN,planned=cn*c.main.min;
   reasons.push({t:`${n} ${plural(n,['силовая тренировка','силовые тренировки','силовых тренировок'])} в неделю, до ${a.mins} минут. Запас повторов 2–3: отказ не нужен.`,src:'robinson2024'});
   if(a.mins<=30)reasons.push({t:'Тренировки сокращены под твоё время: убраны дополнительные упражнения, основные остались.',src:'sch2017vol'});
